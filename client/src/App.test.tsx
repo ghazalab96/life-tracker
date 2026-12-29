@@ -1,0 +1,54 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { describe, expect, it } from 'vitest'
+import App from './App.tsx'
+
+function openApp(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+function expectHeading(name: string) {
+  expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument()
+}
+
+describe('routes', () => {
+  it.each([
+    ['/', 'Log in'],
+    ['/login', 'Log in'],
+    ['/register', 'Sign up'],
+    ['/register/done', 'Check your email'],
+    ['/verify-email?token=abc', 'Verify your email'],
+    ['/verify-email/resend', 'Send a new link'],
+    ['/no-such-page', 'Page not found'],
+    ['/register/no-such-page', 'Page not found'],
+  ])('%s shows "%s"', (path, heading) => {
+    openApp(path)
+
+    expectHeading(heading)
+  })
+})
+
+describe('login page', () => {
+  it('leads to the registration route with "Sign up"', async () => {
+    openApp('/')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Sign up' }))
+
+    expectHeading('Sign up')
+  })
+
+  it('leads to the resend route with "Send a new verification link"', async () => {
+    openApp('/login')
+
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Send a new verification link' }),
+    )
+
+    expectHeading('Send a new link')
+  })
+})

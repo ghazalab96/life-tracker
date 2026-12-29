@@ -65,10 +65,10 @@ group or groups named.
 
 ## 7. Registration pages in the client (track B, after 4) [parallel with 8]
 
-- [ ] 7.1 Build the registration form on `/register` with the four labelled fields, a "Sign up" button and a required-field check. Verify with tests that empty fields show "This field is required." and no request is sent
-- [ ] 7.2 Send the form with `postJson` to `/api/auth/register`; show the server's field errors next to their fields, keep username and email, empty both password fields, move focus to the first field with an error, and disable the button while the request runs. Verify with tests against a stubbed 400 with several errors
-- [ ] 7.3 Show `/register/done`: "check your email" with the address when `emailSent` is true; otherwise "We could not send the verification email. Please try again later." with a "Send a new link" link. Verify with tests for both answers
-- [ ] 7.4 Check the login page, the form and the done page at 360 px width in the browser's device mode. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 7.1 Build the registration form on `/register` with the four labelled fields, a "Sign up" button and a required-field check. Verify with tests that empty fields show "This field is required." and no request is sent
+- [x] 7.2 Send the form with `postJson` to `/api/auth/register`; show the server's field errors next to their fields, keep username and email, empty both password fields, move focus to the first field with an error, and disable the button while the request runs. Verify with tests against a stubbed 400 with several errors
+- [x] 7.3 Show `/register/done`: "check your email" with the address when `emailSent` is true; otherwise "We could not send the verification email. Please try again later." with a "Send a new link" link. Verify with tests for both answers
+- [x] 7.4 Check the login page, the form and the done page at 360 px width in the browser's device mode. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 8. Verification pages in the client (track B, after 4) [parallel with 7]
 

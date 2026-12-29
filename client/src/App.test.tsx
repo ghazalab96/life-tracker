@@ -21,7 +21,8 @@ describe('routes', () => {
     ['/', 'Log in'],
     ['/login', 'Log in'],
     ['/register', 'Sign up'],
-    ['/register/done', 'Check your email'],
+    // Without a registration before it, the done page has nothing to show.
+    ['/register/done', 'Sign up'],
     ['/verify-email?token=abc', 'Verify your email'],
     ['/verify-email/resend', 'Send a new link'],
     ['/no-such-page', 'Page not found'],

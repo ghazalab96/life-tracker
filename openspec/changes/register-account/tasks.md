@@ -19,13 +19,13 @@ group or groups named.
 
 ## 1. Server configuration, database connection and CI database (track A)
 
-- [ ] 1.1 Add `@nestjs/config` and a Zod schema for `DB_*`, `APP_URL`, `SMTP_*` and `MAIL_FROM`; load the root `.env` (D1). Verify with a unit test that a missing variable fails validation with its name in the message
-- [ ] 1.2 Add `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` to `.env.example` with Mailpit values, and add a Mailpit service (`axllent/mailpit`, `127.0.0.1:1025` and `127.0.0.1:8025`) to `docker-compose.yml`. Verify that `docker compose up -d` starts it and `http://localhost:8025` opens
-- [ ] 1.3 Add `@nestjs/typeorm`, `typeorm` and `pg`; register `TypeOrmModule.forRootAsync` from the config with `synchronize: false` and `migrationsRun: false`; add `src/database/data-source.ts` and the `migration:generate`, `migration:create`, `migration:run` and `migration:revert` scripts (D2). Verify that `npm run migration:run` runs against the compose database and reports no pending migrations
-- [ ] 1.4 Set the global prefix `/api` in `main.ts` and in the e2e app setup, and update the existing e2e test for `GET /api`. Verify with `npm run test:e2e`
-- [ ] 1.5 Add a Jest e2e `globalSetup` that creates `<DB_NAME>_test` if missing and runs the migrations, a `test/support` helper that builds the app against the test database and truncates tables, and `--runInBand` for e2e (D11). Verify with an e2e test that runs `SELECT 1` through the app's `DataSource`
+- [x] 1.1 Add `@nestjs/config` and a Zod schema for `DB_*`, `APP_URL`, `SMTP_*` and `MAIL_FROM`; load the root `.env` (D1). Verify with a unit test that a missing variable fails validation with its name in the message
+- [x] 1.2 Add `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` to `.env.example` with Mailpit values, and add a Mailpit service (`axllent/mailpit`, `127.0.0.1:1025` and `127.0.0.1:8025`) to `docker-compose.yml`. Verify that `docker compose up -d` starts it and `http://localhost:8025` opens
+- [x] 1.3 Add `@nestjs/typeorm`, `typeorm` and `pg`; register `TypeOrmModule.forRootAsync` from the config with `synchronize: false` and `migrationsRun: false`; add `src/database/data-source.ts` and the `migration:generate`, `migration:create`, `migration:run` and `migration:revert` scripts (D2). Verify that `npm run migration:run` runs against the compose database and reports no pending migrations
+- [x] 1.4 Set the global prefix `/api` in `main.ts` and in the e2e app setup, and update the existing e2e test for `GET /api`. Verify with `npm run test:e2e`
+- [x] 1.5 Add a Jest e2e `globalSetup` that creates `<DB_NAME>_test` if missing and runs the migrations, a `test/support` helper that builds the app against the test database and truncates tables, and `--runInBand` for e2e (D11). Verify with an e2e test that runs `SELECT 1` through the app's `DataSource`
 - [ ] 1.6 Add a `postgres:17-alpine` service with a health check to the CI `server` job and set `DB_*`, `APP_URL`, `SMTP_*` and `MAIL_FROM` as job variables. Verify that CI is green on the pull request with the database e2e test from 1.5
-- [ ] 1.7 Document local setup in `README.md`: copying `.env`, `docker compose up -d`, `npm run migration:run`, Mailpit at `http://localhost:8025`, and that e2e tests use the `_test` database. Verify by following the steps from a fresh clone
+- [x] 1.7 Document local setup in `README.md`: copying `.env`, `docker compose up -d`, `npm run migration:run`, Mailpit at `http://localhost:8025`, and that e2e tests use the `_test` database. Verify by following the steps from a fresh clone
 
 ## 2. Account entities, password hashing and first migration (track A) [parallel with 3]
 

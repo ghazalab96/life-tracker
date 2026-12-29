@@ -11,6 +11,33 @@ permissions:
 jobs:
   server:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: life_tracker
+          POSTGRES_USER: life_tracker
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U life_tracker -d life_tracker"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: life_tracker
+      DB_USER: life_tracker
+      DB_PASSWORD: ci_only
+      APP_URL: http://localhost:5173
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      MAIL_FROM: life tracker <no-reply@life-tracker.local>
     defaults:
       run:
         working-directory: server

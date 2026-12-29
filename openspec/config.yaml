@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  life tracker: web app with separate trackers. V1 has an application
+  tracker (job applications) and a chores tracker (household tasks).
+  Stack: TypeScript, NestJS (server/), React (client/), PostgreSQL, REST.
+  Server modules follow the HLD: account, tracker-core,
+  application-tracker, chores-tracker, email.
+  A tracker module must not depend on another tracker module.
+  Shared logic belongs in tracker-core and is implemented once.
+  The server checks membership and role on every tracker request.
+  Class and method names must match the HLD.
+  UI text, code and specs are in English.
+
+rules:
+  proposal:
+    - List the use case and the FR/NFR ids it covers
+    - State what is out of scope
+  specs:
+    - Every requirement names its FR or NFR id
+    - Include scenarios for the alternative flows of the use case
+  design:
+    - Point out every deviation from the SRS or HLD
+  tasks:
+    - Small tasks, each doable in one short-lived branch
+    - Every task includes its tests
+    - Mark tasks that two people can do in parallel

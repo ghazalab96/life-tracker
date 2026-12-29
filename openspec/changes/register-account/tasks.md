@@ -41,12 +41,12 @@ group or groups named.
 
 ## 4. Client foundation (track B) [parallel with 1, 2 and 3]
 
-- [ ] 4.1 Remove the Vite starter content and assets, add mobile-first base CSS (one column, `max-width: 28rem`, inputs `width: 100%`) and set `<html lang="en">` and the page title. Verify that `npm run build` and `npm run lint` pass
-- [ ] 4.2 Add Vitest, jsdom and Testing Library with an `npm test` script, and add `npm test` to the CI `client` job. Verify with a first test and a green CI run
-- [ ] 4.3 Add `react-router` with the routes from D10 (`/` redirects to `/login`; the other pages are placeholders) and the Vite proxy from `/api` to `http://localhost:3000`. Verify with tests that `/` shows the login page and that unknown paths show a "Page not found" message
-- [ ] 4.4 Build the login placeholder page with a "Sign up" link to `/register` and a "Send a new verification link" link to `/verify-email/resend`. Verify with a test that "Sign up" leads to the registration route
-- [ ] 4.5 Add the `api` helper (`postJson`) that returns either the data or `{ errors }` from a 400 answer, and a general error for network failure and 5xx. Verify with unit tests using a stubbed `fetch`
-- [ ] 4.6 Add accessible form building blocks: a text field with label, `aria-invalid` and `aria-describedby` error text, and a page message in an `aria-live` region. Verify with tests that the error text is linked to its input
+- [x] 4.1 Remove the Vite starter content and assets, add mobile-first base CSS (one column, `max-width: 28rem`, inputs `width: 100%`) and set `<html lang="en">` and the page title. Verify that `npm run build` and `npm run lint` pass
+- [x] 4.2 Add Vitest, jsdom and Testing Library with an `npm test` script, and add `npm test` to the CI `client` job. Verify with a first test and a green CI run
+- [x] 4.3 Add `react-router` with the routes from D10 (`/` redirects to `/login`; the other pages are placeholders) and the Vite proxy from `/api` to `http://localhost:3000`. Verify with tests that `/` shows the login page and that unknown paths show a "Page not found" message
+- [x] 4.4 Build the login placeholder page with a "Sign up" link to `/register` and a "Send a new verification link" link to `/verify-email/resend`. Verify with a test that "Sign up" leads to the registration route
+- [x] 4.5 Add the `api` helper (`postJson`) that returns either the data or `{ errors }` from a 400 answer, and a general error for network failure and 5xx. Verify with unit tests using a stubbed `fetch`
+- [x] 4.6 Add accessible form building blocks: a text field with label, `aria-invalid` and `aria-describedby` error text, and a page message in an `aria-live` region. Verify with tests that the error text is linked to its input
 
 ## 5. Registration on the server (track A, after 2 and 3)
 

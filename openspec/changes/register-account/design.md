@@ -81,7 +81,7 @@ One table `account` holds `User` and `Administrator`. TypeORM
 
 | Column | Type | Notes |
 |--------|------|-------|
-| `id` | uuid, primary key | generated |
+| `id` | integer, primary key | `GENERATED ALWAYS AS IDENTITY` |
 | `role` | varchar | discriminator |
 | `username` | varchar(30) | unique index on `lower(username)` |
 | `email` | varchar(254) | stored lowercase, unique index |
@@ -111,8 +111,8 @@ changes do not need a migration for them.
 
 ### D4 Token table and storing only a hash of the token
 
-Table `token`: `id` uuid, `account_id` (FK to `account`, `ON DELETE
-CASCADE`, indexed), `value` varchar(64) unique, `type` (`VERIFICATION` |
+Table `token`: `id` integer identity primary key, `account_id` integer (FK
+to `account`, `ON DELETE CASCADE`, indexed), `value` varchar(64) unique, `type` (`VERIFICATION` |
 `RESET`), `expires_at` timestamptz, `used` boolean default `false`.
 `Token` has a `ManyToOne` to `Account`; `Account` has the inverse
 `OneToMany` (the HLD's 0..* Tokens).
@@ -298,6 +298,8 @@ token before the Visitor clicks it.
 | FR 1.6 | Visitor can request a new link | By entering the email; neutral answer for unknown, verified or Administrator emails | No sessions yet; agreed |
 | 5b | send the link later | "Send a new link" form, the same as for 7a | One way to resend |
 | Retry | NFR-13 says one retry | Retry inside `SmtpEmailAdapter` after 1 s | Every caller gets it |
+| Password hashing | private `AuthService.hashPassword` | `server/src/account/password-hasher.ts`, called by `Account.checkPassword` and `Account.changePassword` (D5) | The `Account` methods need the hasher, and a private `AuthService` method is not reachable from them |
+| Client tests | Jest (kick-off plan) | Vitest with jsdom and Testing Library (D10) | Fits Vite: it reuses the Vite config and transforms, so no separate Babel or ts-jest setup |
 
 ## Risks / Trade-offs
 

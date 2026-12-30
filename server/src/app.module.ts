@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountModule } from './account/account.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ENV_FILE_PATH, type Env, validateEnv } from './config/env';
 import { databaseOptions } from './database/database-options';
+import { EmailModule } from './email/email.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { databaseOptions } from './database/database-options';
         autoLoadEntities: true,
       }),
     }),
+    AccountModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService],

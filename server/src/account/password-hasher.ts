@@ -13,18 +13,20 @@ const P = 1;
 const SALT_BYTES = 16;
 const KEY_BYTES = 32;
 
+/**
+ * Belongs to no password. Checking it takes as long as checking a real hash,
+ * so a login does not reveal through its time that an account is unknown.
+ */
+export const DUMMY_PASSWORD_HASH = formatHash(
+  Buffer.alloc(SALT_BYTES),
+  Buffer.alloc(KEY_BYTES),
+);
+
 /** Returns `scrypt$<log2 N>$<r>$<p>$<salt base64>$<hash base64>`. */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES);
   const key = await deriveKey(password, salt, KEY_BYTES, LOG2_N, R, P);
-  return [
-    'scrypt',
-    LOG2_N,
-    R,
-    P,
-    salt.toString('base64'),
-    key.toString('base64'),
-  ].join('$');
+  return formatHash(salt, key);
 }
 
 /** Compares a password with a string made by `hashPassword`. */
@@ -47,6 +49,17 @@ export async function verifyPassword(
     Number(p),
   );
   return timingSafeEqual(actual, expected);
+}
+
+function formatHash(salt: Buffer, key: Buffer): string {
+  return [
+    'scrypt',
+    LOG2_N,
+    R,
+    P,
+    salt.toString('base64'),
+    key.toString('base64'),
+  ].join('$');
 }
 
 function deriveKey(

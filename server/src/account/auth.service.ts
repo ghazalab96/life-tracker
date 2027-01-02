@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { SignInService } from '@nestjs/authentication';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, type EntityManager, QueryFailedError } from 'typeorm';
@@ -6,11 +7,14 @@ import { z } from 'zod';
 import type { Env } from '../config/env';
 import { EMAIL_SERVICE, type EmailService } from '../email/email.service';
 import {
-  type Account,
+  Account,
   EMAIL_UNIQUE_INDEX,
   USERNAME_UNIQUE_INDEX,
+  usernameEquals,
 } from './account.entity';
 import { TokenType } from './account.enums';
+import { LoginRefusedError } from './login-refused.error';
+import { DUMMY_PASSWORD_HASH, verifyPassword } from './password-hasher';
 import { RegistrationRefusedError } from './registration-refused.error';
 import {
   EMAIL_IN_USE,
@@ -33,6 +37,7 @@ export class AuthService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(EMAIL_SERVICE) private readonly emailService: EmailService,
+    private readonly signInService: SignInService,
     config: ConfigService<Env, true>,
   ) {
     this.appUrl = config.get('APP_URL', { infer: true }).replace(/\/+$/, '');
@@ -122,6 +127,51 @@ export class AuthService {
     return replaced
       ? this.sendVerificationEmail(replaced.user, replaced.token)
       : true;
+  }
+
+  /**
+   * Checks the login data and starts a session in this browser, which also
+   * ends the browser's old session.
+   *
+   * @throws LoginRefusedError if the login data is wrong, the account is
+   *   banned or the email is not verified. Only a person with the right
+   *   password learns about the last two.
+   */
+  async login(nameOrEmail: string, password: string): Promise<Account> {
+    const account = await this.findAccount(nameOrEmail.trim());
+    // An unknown account costs one password check too, so both cases take
+    // about the same time.
+    const passwordIsRight = account
+      ? await account.checkPassword(password)
+      : await verifyPassword(password, DUMMY_PASSWORD_HASH);
+    if (!account || !passwordIsRight) {
+      throw new LoginRefusedError('wrong_credentials');
+    }
+    if (account.banned) {
+      throw new LoginRefusedError('account_banned');
+    }
+    // An Administrator has no email to verify.
+    if (account instanceof User && !account.emailVerified) {
+      throw new LoginRefusedError('email_not_verified');
+    }
+
+    await this.signInService.signIn(String(account.id));
+    return account;
+  }
+
+  /** Usernames cannot contain "@", so there is never a doubt. */
+  private async findAccount(nameOrEmail: string): Promise<Account | null> {
+    if (nameOrEmail.includes('\0')) {
+      // No account can have it, and PostgreSQL refuses it with an error.
+      return null;
+    }
+    return this.dataSource
+      .getRepository(Account)
+      .findOneBy(
+        nameOrEmail.includes('@')
+          ? { email: nameOrEmail.toLowerCase() }
+          : { username: usernameEquals(nameOrEmail) },
+      );
   }
 
   private replaceVerificationToken(

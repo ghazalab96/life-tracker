@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  type FindOperator,
   Index,
   OneToMany,
   PrimaryGeneratedColumn,
+  Raw,
   type Relation,
   TableInheritance,
 } from 'typeorm';
@@ -14,6 +16,11 @@ import { Token } from './token.entity';
 /** Unique indexes of `account`; PostgreSQL names them in a unique violation. */
 export const USERNAME_UNIQUE_INDEX = 'UQ_account_username_lower';
 export const EMAIL_UNIQUE_INDEX = 'UQ_account_email';
+
+/** Finds a username regardless of case, with the expression of the index. */
+export function usernameEquals(username: string): FindOperator<string> {
+  return Raw((column) => `lower(${column}) = lower(:username)`, { username });
+}
 
 /** One table holds every kind of account; `role` tells them apart. */
 @Entity('account')

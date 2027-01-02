@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Raw, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { z } from 'zod';
-import { Account } from './account.entity';
+import { Account, usernameEquals } from './account.entity';
 import {
   EMAIL_IN_USE,
   type Registration,
@@ -36,7 +36,7 @@ export class RegistrationValidator {
     const { username, email } = registrationSchema.shape;
     if (!errors.username) {
       const value = username.parse(input.username);
-      if (await this.isUsernameInUse(value)) {
+      if (await this.accounts.existsBy({ username: usernameEquals(value) })) {
         errors.username = [USERNAME_IN_USE];
       }
     }
@@ -50,15 +50,6 @@ export class RegistrationValidator {
     return result.success && Object.keys(errors).length === 0
       ? { registration: result.data }
       : { errors };
-  }
-
-  private isUsernameInUse(username: string): Promise<boolean> {
-    // Same expression as the unique index on lower(username).
-    return this.accounts.existsBy({
-      username: Raw((column) => `lower(${column}) = lower(:username)`, {
-        username,
-      }),
-    });
   }
 }
 

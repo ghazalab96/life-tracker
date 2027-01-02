@@ -65,13 +65,13 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 6. Check server and client together (both, after 1 to 5)
 
-- [ ] 6.1 With everything running, go through 8a by hand: "Forgot password" → email in Mailpit → open the link → new password → login page → log in. Verify that each step shows the text of the spec and that the old password is refused. Record the results in the pull request
-- [ ] 6.2 Go through 8b: open a used link, an older link after a new request, a changed link, and a link whose `expires_at` was moved back in the database. Verify that each shows "This link has expired or was already used." and that "Send a new link" opens the form
-- [ ] 6.3 Log in with two browsers, one of them Safari, and reset the password in a third one. Verify that both show "Time out. Please log in again." with the next action
-- [ ] 6.4 Ask for a link for an unknown email, for a banned account (set `banned` in the database), and with Mailpit stopped. Verify that the page shows the same message equally fast each time, and that the login of the banned account shows the banned message
-- [ ] 6.5 Reset the password of an account whose email is not verified. Verify that the login works after that
-- [ ] 6.6 Ask 6 times in one minute. Verify that the page shows "Too many attempts. Please try again in a minute." and that it works again after the minute
-- [ ] 6.7 Run `openspec validate password-reset --strict`. Verify that it reports the change as valid
+- [x] 6.1 With everything running, go through 8a by hand: "Forgot password" → email in Mailpit → open the link → new password → login page → log in. Verify that each step shows the text of the spec and that the old password is refused. Record the results in the pull request
+- [x] 6.2 Go through 8b: open a used link, an older link after a new request, a changed link, and a link whose `expires_at` was moved back in the database. Verify that each shows "This link has expired or was already used." and that "Send a new link" opens the form
+- [x] 6.3 Log in with two browsers, one of them Safari, and reset the password in a third one. Verify that both show "Time out. Please log in again." with the next action
+- [x] 6.4 Ask for a link for an unknown email, for a banned account (set `banned` in the database), and with Mailpit stopped. Verify that the page shows the same message equally fast each time, and that the login of the banned account shows the banned message
+- [x] 6.5 Reset the password of an account whose email is not verified. Verify that the login works after that
+- [x] 6.6 Ask 6 times in one minute. Verify that the page shows "Too many attempts. Please try again in a minute." and that it works again after the minute
+- [x] 6.7 Run `openspec validate password-reset --strict`. Verify that it reports the change as valid
 
 ## Workflow follow-up
 

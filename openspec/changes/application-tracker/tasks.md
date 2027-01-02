@@ -59,10 +59,10 @@ in this file.
 
 ## 1. Tracker Core base (Ghazal) [parallel with 4]
 
-- [ ] 1.1 Add the module `tracker-core` with the abstract entity `Tracker`, the entity `Membership` and the enum `Role` (D2). Verify with unit tests: `addMember` and `getRole` for each role and for a person who is no member; `canEdit` is true for Owner and Editor and false for Viewer
-- [ ] 1.2 Add the module `application-tracker` with the entity `ApplicationTracker`, and both modules to `app.module.ts`. Generate the migration for `tracker` and `membership`, check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`
-- [ ] 1.3 Verify the tables with e2e tests: a saved `ApplicationTracker` is read back as this class; one person cannot have two memberships in one tracker; an unknown role is refused; deleting a tracker deletes its memberships
-- [ ] 1.4 Add `TrackerTypes`, register `APPLICATION` in `application-tracker.module.ts`, and add `TrackerService.createTracker(owner, type, name)` and `getTrackers(user)` (D3). Verify with e2e tests: the creator is the only member and the Owner; if saving the membership fails, no tracker stays; the list has only the own trackers, oldest first; `tracker-core` imports nothing from `application-tracker`
+- [x] 1.1 Add the module `tracker-core` with the abstract entity `Tracker`, the entity `Membership` and the enum `Role` (D2). Verify with unit tests: `addMember` and `getRole` for each role and for a person who is no member; `canEdit` is true for Owner and Editor and false for Viewer
+- [x] 1.2 Add the module `application-tracker` with the entity `ApplicationTracker`, and both modules to `app.module.ts`. Generate the migration for `tracker` and `membership`, check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`
+- [x] 1.3 Verify the tables with e2e tests: a saved `ApplicationTracker` is read back as this class; one person cannot have two memberships in one tracker; an unknown role is refused; deleting a tracker deletes its memberships
+- [x] 1.4 Add `TrackerTypes`, register `APPLICATION` in `application-tracker.module.ts`, and add `TrackerService.createTracker(owner, type, name)` and `getTrackers(user)` (D3). Verify with e2e tests: the creator is the only member and the Owner; if saving the membership fails, no tracker stays; the list has only the own trackers, oldest first; `tracker-core` imports nothing from `application-tracker`
 
 ## 2. Tracker endpoints and access check (Ghazal, after 1) [parallel with 4, 5, 8 to 11]
 

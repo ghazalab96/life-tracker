@@ -7,9 +7,11 @@ import { AccountModule } from './account/account.module';
 import { sessionOptions } from './account/session.options';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ApplicationTrackerModule } from './application-tracker/application-tracker.module';
 import { ENV_FILE_PATH, type Env, validateEnv } from './config/env';
 import { databaseOptions } from './database/database-options';
 import { EmailModule } from './email/email.module';
+import { TrackerCoreModule } from './tracker-core/tracker-core.module';
 
 @Module({
   imports: [
@@ -44,6 +46,8 @@ import { EmailModule } from './email/email.module';
     ThrottlerModule.forRoot([{ limit: 10, ttl: minutes(1) }]),
     AccountModule,
     EmailModule,
+    TrackerCoreModule,
+    ApplicationTrackerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

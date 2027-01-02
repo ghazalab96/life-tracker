@@ -9,8 +9,8 @@ const SENT =
 const TOO_MANY = 'Too many attempts. Please try again in a minute.'
 const FAILED = 'Something went wrong. Please try again later.'
 
-// The page has its own small `<Routes>` here, because `App` gets the route in
-// a later group (design D7).
+// The page has its own small `<Routes>` here (design D7). The route in `App` is
+// tested in `App.test.tsx`.
 function openPage() {
   render(
     <MemoryRouter initialEntries={['/forgot-password']}>

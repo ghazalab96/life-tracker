@@ -81,13 +81,16 @@ async function sessionAnswered() {
 }
 
 describe('login form', () => {
-  it('has both labelled fields and both links, and hides the password', () => {
+  it('has both labelled fields and all links, and hides the password', () => {
     stubServer()
     openLoginPage()
 
     expect(nameField()).toBeInTheDocument()
     expect(passwordField()).toHaveAttribute('type', 'password')
     expect(logInButton()).toBeEnabled()
+    expect(
+      screen.getByRole('link', { name: 'Forgot password' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Send a new verification link' }),

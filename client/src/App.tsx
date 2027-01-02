@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes } from 'react-router'
 import AdminPage from './pages/AdminPage.tsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx'
 import HomePage from './pages/HomePage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import RegisterDonePage from './pages/RegisterDonePage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
 import ResendVerificationPage from './pages/ResendVerificationPage.tsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.tsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.tsx'
 import RequireSession from './session/RequireSession.tsx'
 
@@ -25,6 +27,8 @@ function App() {
             <Route path="/register/done" element={<RegisterDonePage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/verify-email/resend" element={<ResendVerificationPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route element={<RequireSession role="USER" />}>
               <Route path="/home" element={<HomePage />} />
             </Route>

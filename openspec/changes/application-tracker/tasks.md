@@ -117,15 +117,15 @@ in this file.
 
 ## 10. Details and editing (Ali, after 9) [parallel with 2, 3, 5, 6, 7]
 
-- [ ] 10.1 Add `ApplicationPage` with all data, the progress bar and the history, and its route. Verify with tests: every field; empty optional fields are left out; the history in the order of the answer; the link opens in a new tab with `rel="noopener noreferrer"`; a date is the same day in a time zone west and east of UTC; `not_found`; a Viewer sees no "Edit"
-- [ ] 10.2 Add `EditApplicationPage` and its route, with the same form without the status. Verify with tests: the form has the saved data; 200 opens the details with the new data; "Cancel" sends nothing; the date rule for editing of D6; `not_found` after somebody deleted the application
-- [ ] 10.3 Check both pages at 360 px width with long texts without spaces. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 10.1 Add `ApplicationPage` with all data, the progress bar and the history, and its route. Verify with tests: every field; empty optional fields are left out; the history in the order of the answer; the link opens in a new tab with `rel="noopener noreferrer"`; a date is the same day in a time zone west and east of UTC; `not_found`; a Viewer sees no "Edit"
+- [x] 10.2 Add `EditApplicationPage` and its route, with the same form without the status. Verify with tests: the form has the saved data; 200 opens the details with the new data; "Cancel" sends nothing; the date rule for editing of D6; `not_found` after somebody deleted the application
+- [x] 10.3 Check both pages at 360 px width with long texts without spaces. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 11. Change the status and delete (Ali, after 10) [parallel with 2, 3, 5, 6, 7]
 
-- [ ] 11.1 Add `ChangeStatus` to the details page. Verify with tests: the new status, progress and history entry are shown after 200; "When did you apply?" appears with the local date of today only for an application without a date and for Applied, Interview, Offer and Accepted; the chosen date is sent; nothing is sent before "Change status"; a network error keeps the old status; a Viewer does not see it
-- [ ] 11.2 Add `DeleteApplication` to the details page. Verify with tests: nothing is sent before "Delete"; "Cancel" closes the question; 200 opens the list and the back button does not return to the details; a network error shows the general message; a Viewer does not see it
-- [ ] 11.3 Check the page with the date question and the delete question at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 11.1 Add `ChangeStatus` to the details page. Verify with tests: the new status, progress and history entry are shown after 200; "When did you apply?" appears with the local date of today only for an application without a date and for Applied, Interview, Offer and Accepted; the chosen date is sent; nothing is sent before "Change status"; a network error keeps the old status; a Viewer does not see it
+- [x] 11.2 Add `DeleteApplication` to the details page. Verify with tests: nothing is sent before "Delete"; "Cancel" closes the question; 200 opens the list and the back button does not return to the details; a network error shows the general message; a Viewer does not see it
+- [x] 11.3 Check the page with the date question and the delete question at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 12. Check server and client together (both, after 1 to 11)
 

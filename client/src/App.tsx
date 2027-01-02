@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import ApplicationListPage from './applications/ApplicationListPage.tsx'
+import ApplicationPage from './applications/ApplicationPage.tsx'
+import EditApplicationPage from './applications/EditApplicationPage.tsx'
 import NewApplicationPage from './applications/NewApplicationPage.tsx'
 import AdminPage from './pages/AdminPage.tsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx'
@@ -40,6 +42,14 @@ function App() {
               <Route
                 path="/trackers/:trackerId/applications/new"
                 element={<NewApplicationPage />}
+              />
+              <Route
+                path="/trackers/:trackerId/applications/:applicationId"
+                element={<ApplicationPage />}
+              />
+              <Route
+                path="/trackers/:trackerId/applications/:applicationId/edit"
+                element={<EditApplicationPage />}
               />
             </Route>
             <Route element={<RequireSession role="ADMINISTRATOR" />}>

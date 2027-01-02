@@ -23,6 +23,8 @@ import {
   type RegistrationErrors,
   USERNAME_IN_USE,
 } from './registration.schema';
+import { ResetRefusedError } from './reset-refused.error';
+import { Session } from './session.entity';
 import { Token } from './token.entity';
 import { User } from './user.entity';
 
@@ -93,16 +95,7 @@ export class AuthService {
       // Locks the account before the token, in the same order as
       // replaceVerificationToken, so the two cannot block each other.
       const user = await lockUnverifiedUser(manager, { id: found.accountId });
-      if (!user) {
-        return false;
-      }
-      // The token may have been used or replaced since it was read.
-      const { affected } = await manager.update(
-        Token,
-        { id: found.id, used: false },
-        { used: true },
-      );
-      if (!affected) {
+      if (!user || !(await useToken(manager, found))) {
         return false;
       }
       await manager.update(User, { id: user.id }, { emailVerified: true });
@@ -148,6 +141,58 @@ export class AuthService {
       // After the commit, as in `register`. The adapter logs a failure.
       await this.sendResetEmail(created.account, created.token);
     }
+  }
+
+  /** Tells whether a link for a new password works. Changes nothing. */
+  async checkResetToken(token: string): Promise<boolean> {
+    const found = await findResetToken(this.dataSource.manager, token);
+    return found?.isValid() ?? false;
+  }
+
+  /**
+   * Sets a new password with the token of a link, verifies the email of a User
+   * and ends all logins of the account: all of this or nothing. The caller
+   * checks the password rule (FR 1.3) first.
+   *
+   * @throws ResetRefusedError if the token is unknown, used, expired or no
+   *   `RESET` token.
+   */
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const found = await findResetToken(manager, token);
+      if (!found?.isValid()) {
+        throw new ResetRefusedError();
+      }
+
+      // Locks the account before the token, in the same order as
+      // createResetToken and verifyEmail, so they cannot block each other.
+      const account = await manager.findOne(Account, {
+        where: { id: found.accountId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!account || !(await useToken(manager, found))) {
+        throw new ResetRefusedError();
+      }
+
+      await account.changePassword(newPassword);
+      if (account instanceof User) {
+        // The link came from this email.
+        account.emailVerified = true;
+      }
+      await manager.save(account);
+      await this.endSessions(account, manager);
+    });
+  }
+
+  /**
+   * Ends all logins of the account on all devices. Inside a transaction, pass
+   * its `manager`.
+   */
+  async endSessions(
+    a: Account,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<void> {
+    await manager.delete(Session, { accountId: a.id });
   }
 
   /**
@@ -328,6 +373,32 @@ async function replaceToken(
     { used: true },
   );
   return createToken(manager, account, type, lifetimeMs);
+}
+
+/**
+ * Marks the token as used. Returns `false` if it was used or replaced since it
+ * was read.
+ */
+async function useToken(
+  manager: EntityManager,
+  token: Token,
+): Promise<boolean> {
+  const { affected } = await manager.update(
+    Token,
+    { id: token.id, used: false },
+    { used: true },
+  );
+  return Boolean(affected);
+}
+
+function findResetToken(
+  manager: EntityManager,
+  token: string,
+): Promise<Token | null> {
+  return manager.findOneBy(Token, {
+    value: hashToken(token),
+    type: TokenType.RESET,
+  });
 }
 
 /** Stores only the hash; the returned token must appear only in the email. */

@@ -40,11 +40,11 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 2. Check the link and set the password (server track, after 1) [parallel with 3 and 4]
 
-- [ ] 2.1 Implement `AuthService.checkResetToken(token)` and `POST /api/auth/check-reset-link` (D1, D3). Verify with e2e tests: 200 twice for the same link and at 59 minutes; `invalid_token` for a used, unknown, missing, non-string and `VERIFICATION` token and at 61 minutes; nothing changes in the database
-- [ ] 2.2 Add `resetPasswordSchema` with the shared password rule and comparison (D4). Verify with unit tests: every message of the contract, several errors together, the password is not changed; the existing registration tests pass without changes
-- [ ] 2.3 Implement `AuthService.endSessions(a)` (D5). Verify with e2e tests: all sessions of the account are gone, those of another account stay, and an old cookie gets `session_expired`
-- [ ] 2.4 Implement `AuthService.resetPassword(token, newPassword)` and `ResetRefusedError` (D4). Verify with e2e tests: the new password works and the old one does not; all sessions of the account end; an unverified email becomes verified; an Administrator can reset; the token works only once, also with two requests at once; a banned account stays banned; if ending the sessions fails, the old password and the link still work
-- [ ] 2.5 Add `POST /api/auth/reset-password` (D1). Verify with e2e tests: every status and body of the contract; a refused link is reported before a bad password; a refused password does not use up the link and ends no session; the answer has no password data and sets no login cookie; a verification token is refused, and a reset token is refused by `verify-email`
+- [x] 2.1 Implement `AuthService.checkResetToken(token)` and `POST /api/auth/check-reset-link` (D1, D3). Verify with e2e tests: 200 twice for the same link and at 59 minutes; `invalid_token` for a used, unknown, missing, non-string and `VERIFICATION` token and at 61 minutes; nothing changes in the database
+- [x] 2.2 Add `resetPasswordSchema` with the shared password rule and comparison (D4). Verify with unit tests: every message of the contract, several errors together, the password is not changed; the existing registration tests pass without changes
+- [x] 2.3 Implement `AuthService.endSessions(a)` (D5). Verify with e2e tests: all sessions of the account are gone, those of another account stay, and an old cookie gets `session_expired`
+- [x] 2.4 Implement `AuthService.resetPassword(token, newPassword)` and `ResetRefusedError` (D4). Verify with e2e tests: the new password works and the old one does not; all sessions of the account end; an unverified email becomes verified; an Administrator can reset; the token works only once, also with two requests at once; a banned account stays banned; if ending the sessions fails, the old password and the link still work
+- [x] 2.5 Add `POST /api/auth/reset-password` (D1). Verify with e2e tests: every status and body of the contract; a refused link is reported before a bad password; a refused password does not use up the link and ends no session; the answer has no password data and sets no login cookie; a verification token is refused, and a reset token is refused by `verify-email`
 
 ## 3. Request form (client track) [parallel with 1, 2 and 4]
 

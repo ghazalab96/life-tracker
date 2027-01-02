@@ -21,9 +21,12 @@ import { RateLimitGuard } from './rate-limit.guard';
 import { RegistrationRefusedError } from './registration-refused.error';
 import { REQUIRED } from './registration.schema';
 import { RegistrationValidator } from './registration.validator';
+import { resetPasswordSchema } from './reset-password.schema';
+import { ResetRefusedError } from './reset-refused.error';
 import { type SessionInfo, toSessionInfo } from './session-info';
 
-const verifyEmailSchema = z.object({ token: z.string() });
+/** The secret of a link in an email. */
+const tokenSchema = z.object({ token: z.string() });
 /** The body of both requests for a link. */
 const linkRequestSchema = z.object({ email: z.string().trim().min(1) });
 
@@ -96,7 +99,7 @@ export class AuthController {
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
   async verifyEmail(@Body() body: unknown): Promise<{ verified: true }> {
-    const input = verifyEmailSchema.safeParse(body);
+    const input = tokenSchema.safeParse(body);
     if (
       !input.success ||
       !(await this.authService.verifyEmail(input.data.token))
@@ -146,6 +149,49 @@ export class AuthController {
         );
       });
     return {};
+  }
+
+  /** Only reads, but is a POST so that the secret is not in the address. */
+  @Post('check-reset-link')
+  @HttpCode(HttpStatus.OK)
+  async checkResetLink(@Body() body: unknown): Promise<{ valid: true }> {
+    await this.readResetToken(body);
+    return { valid: true };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() body: unknown): Promise<Record<string, never>> {
+    // First the link: a refused one is reported before a bad password.
+    const token = await this.readResetToken(body);
+    const input = resetPasswordSchema.safeParse(body);
+    if (!input.success) {
+      throw new BadRequestException({
+        errors: z.flattenError(input.error).fieldErrors,
+      });
+    }
+
+    try {
+      await this.authService.resetPassword(token, input.data.password);
+    } catch (error) {
+      if (error instanceof ResetRefusedError) {
+        throw new BadRequestException({ error: 'invalid_token' });
+      }
+      throw error;
+    }
+    return {};
+  }
+
+  /** Returns the token of the body, or answers 400 if the link is refused. */
+  private async readResetToken(body: unknown): Promise<string> {
+    const input = tokenSchema.safeParse(body);
+    if (
+      !input.success ||
+      !(await this.authService.checkResetToken(input.data.token))
+    ) {
+      throw new BadRequestException({ error: 'invalid_token' });
+    }
+    return input.data.token;
   }
 }
 

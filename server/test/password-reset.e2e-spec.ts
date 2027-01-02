@@ -1,11 +1,15 @@
+import { SessionService } from '@nestjs/authentication';
 import { type INestApplication, Logger } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
+import { Account } from '../src/account/account.entity';
 import { TokenType } from '../src/account/account.enums';
 import { Administrator } from '../src/account/administrator.entity';
 import { AuthService } from '../src/account/auth.service';
 import { hashPassword } from '../src/account/password-hasher';
+import { ResetRefusedError } from '../src/account/reset-refused.error';
+import { Session } from '../src/account/session.entity';
 import { Token } from '../src/account/token.entity';
 import { User } from '../src/account/user.entity';
 import { loadEnv } from '../src/config/env';
@@ -20,6 +24,7 @@ import { tokenInEmail } from './support/token-in-email';
 const EMAIL = 'anna@example.com';
 const ADMIN_EMAIL = 'admin@example.com';
 const PASSWORD = 'secret123';
+const NEW_PASSWORD = 'newsecret1';
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('Password reset (e2e)', () => {
@@ -90,6 +95,55 @@ describe('Password reset (e2e)', () => {
 
   function readTokens(): Promise<Token[]> {
     return dataSource.getRepository(Token).find({ order: { id: 'ASC' } });
+  }
+
+  /** Makes all links older, so no test has to wait. */
+  async function passMinutes(minutes: number): Promise<void> {
+    await dataSource.query(
+      'UPDATE token SET expires_at = expires_at - make_interval(mins => $1)',
+      [minutes],
+    );
+  }
+
+  /** Starts a session without a login and returns the `Cookie` header. */
+  async function startSession(account: Account): Promise<string> {
+    const { cookie } = await app.get(SessionService).create(String(account.id));
+    return cookie.split(';')[0];
+  }
+
+  function getSession(cookie: string) {
+    return request(app.getHttpServer())
+      .get('/api/auth/session')
+      .set('Cookie', cookie);
+  }
+
+  async function sessionOwners(): Promise<number[]> {
+    const sessions = await dataSource.getRepository(Session).find();
+    return sessions.map(({ accountId }) => accountId);
+  }
+
+  async function passwordWorks(
+    password: string,
+    email = EMAIL,
+  ): Promise<boolean> {
+    const account = await dataSource
+      .getRepository(Account)
+      .findOneByOrFail({ email });
+    return account.checkPassword(password);
+  }
+
+  function readTables(): Promise<unknown[]> {
+    return Promise.all(
+      ['account', 'token', 'session'].map((table) =>
+        dataSource.query(`SELECT * FROM ${table} ORDER BY id`),
+      ),
+    );
+  }
+
+  /** Registers anna and returns the token of the verification link. */
+  async function verificationToken(): Promise<string> {
+    await authService.register('anna_k', EMAIL, PASSWORD);
+    return lastToken();
   }
 
   describe('AuthService.requestPasswordReset', () => {
@@ -328,6 +382,387 @@ ignore this email. Your password stays the same.
         errors: { email: ['This field is required.'] },
       });
       expect(method).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /api/auth/check-reset-link', () => {
+    async function expectRefused(body?: object): Promise<void> {
+      const before = await readTables();
+
+      const response = await post('check-reset-link', body).expect(400);
+
+      expect(response.body).toEqual({ error: 'invalid_token' });
+      await expect(readTables()).resolves.toEqual(before);
+    }
+
+    it('accepts a link twice and changes nothing', async () => {
+      const anna = await saveAnna({ emailVerified: false });
+      await startSession(anna);
+      const token = await requestToken();
+      const before = await readTables();
+
+      for (let i = 0; i < 2; i += 1) {
+        const response = await post('check-reset-link', { token }).expect(200);
+        expect(response.body).toEqual({ valid: true });
+        expect(response.get('Set-Cookie')).toBeUndefined();
+      }
+
+      await expect(readTables()).resolves.toEqual(before);
+    });
+
+    it('accepts a link that is 59 minutes old', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await passMinutes(59);
+
+      await post('check-reset-link', { token }).expect(200);
+    });
+
+    it('refuses a link that is 61 minutes old', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await passMinutes(61);
+
+      await expectRefused({ token });
+    });
+
+    it('refuses a used link', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await authService.resetPassword(token, NEW_PASSWORD);
+
+      await expectRefused({ token });
+    });
+
+    it('refuses the older link after a new request', async () => {
+      await saveAnna();
+      const older = await requestToken();
+      const newer = await requestToken();
+
+      await expectRefused({ token: older });
+      await post('check-reset-link', { token: newer }).expect(200);
+    });
+
+    it('refuses the token of a verification link', async () => {
+      await expectRefused({ token: await verificationToken() });
+    });
+
+    it.each([
+      ['an unknown token', { token: 'unknown' }],
+      ['an empty token', { token: '' }],
+      ['a token that is no string', { token: 1 }],
+      ['a missing token', {}],
+      ['no body', undefined],
+    ])('refuses %s', async (_name, body) => {
+      await saveAnna();
+      await requestToken();
+
+      await expectRefused(body);
+    });
+  });
+
+  describe('AuthService.endSessions', () => {
+    it('ends all logins of this account only', async () => {
+      const anna = await saveAnna();
+      const admin = await saveAdministrator();
+      const phone = await startSession(anna);
+      const computer = await startSession(anna);
+      const other = await startSession(admin);
+
+      await authService.endSessions(anna);
+
+      await expect(sessionOwners()).resolves.toEqual([admin.id]);
+      for (const cookie of [phone, computer]) {
+        const response = await getSession(cookie).expect(401);
+        expect(response.body).toEqual({ error: 'session_expired' });
+      }
+      await getSession(other).expect(200);
+    });
+  });
+
+  describe('AuthService.resetPassword', () => {
+    async function expectRefused(token: string): Promise<void> {
+      const before = await readTables();
+
+      await expect(
+        authService.resetPassword(token, NEW_PASSWORD),
+      ).rejects.toBeInstanceOf(ResetRefusedError);
+
+      await expect(readTables()).resolves.toEqual(before);
+    }
+
+    it('replaces the password of this account only', async () => {
+      await saveAnna();
+      await saveAdministrator();
+      const token = await requestToken();
+
+      await authService.resetPassword(token, NEW_PASSWORD);
+
+      await expect(passwordWorks(NEW_PASSWORD)).resolves.toBe(true);
+      await expect(passwordWorks(PASSWORD)).resolves.toBe(false);
+      await expect(passwordWorks(PASSWORD, ADMIN_EMAIL)).resolves.toBe(true);
+    });
+
+    it('ends all logins of this account only', async () => {
+      const anna = await saveAnna();
+      const admin = await saveAdministrator();
+      await startSession(anna);
+      await startSession(anna);
+      await startSession(admin);
+
+      await authService.resetPassword(await requestToken(), NEW_PASSWORD);
+
+      await expect(sessionOwners()).resolves.toEqual([admin.id]);
+    });
+
+    it('verifies an unverified email, so the login works', async () => {
+      await saveAnna({ emailVerified: false });
+
+      await authService.resetPassword(await requestToken(), NEW_PASSWORD);
+
+      await expect(
+        authService.login('anna_k', NEW_PASSWORD),
+      ).resolves.toMatchObject({ emailVerified: true });
+    });
+
+    it('sets the password of an Administrator', async () => {
+      await saveAdministrator();
+
+      await authService.resetPassword(
+        await requestToken(ADMIN_EMAIL),
+        NEW_PASSWORD,
+      );
+
+      await expect(
+        authService.login('admin', NEW_PASSWORD),
+      ).resolves.toBeInstanceOf(Administrator);
+    });
+
+    it('works only once', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await authService.resetPassword(token, 'another123');
+
+      await expectRefused(token);
+    });
+
+    it('works only once for two requests at the same time', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      const passwords = ['newsecret1', 'newsecret2'];
+
+      const results = await Promise.allSettled(
+        passwords.map((each) => authService.resetPassword(token, each)),
+      );
+
+      const works = await Promise.all(
+        passwords.map((each) => passwordWorks(each)),
+      );
+      expect(works.filter(Boolean)).toHaveLength(1);
+      expect(results.map(({ status }) => status === 'fulfilled')).toEqual(
+        works,
+      );
+      const refused = results.find(({ status }) => status === 'rejected');
+      expect(refused).toMatchObject({ reason: expect.any(ResetRefusedError) });
+    });
+
+    it('accepts a link that is 59 minutes old', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await passMinutes(59);
+
+      await authService.resetPassword(token, NEW_PASSWORD);
+
+      await expect(passwordWorks(NEW_PASSWORD)).resolves.toBe(true);
+    });
+
+    it('refuses a link that is 61 minutes old', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await passMinutes(61);
+
+      await expectRefused(token);
+    });
+
+    it('refuses the token of a verification link', async () => {
+      await expectRefused(await verificationToken());
+    });
+
+    it('keeps an account banned that was banned after the email', async () => {
+      const anna = await saveAnna();
+      const token = await requestToken();
+      await dataSource
+        .getRepository(User)
+        .update({ id: anna.id }, { banned: true });
+
+      await authService.resetPassword(token, NEW_PASSWORD);
+
+      await expect(
+        authService.login('anna_k', NEW_PASSWORD),
+      ).rejects.toMatchObject({ code: 'account_banned' });
+    });
+
+    it('changes nothing if ending the logins fails', async () => {
+      const anna = await saveAnna({ emailVerified: false });
+      await startSession(anna);
+      const token = await requestToken();
+      const before = await readTables();
+      // Fails after the sessions were deleted, so this also shows that the
+      // method uses the transaction.
+      const endSessions = authService.endSessions.bind(authService);
+      const failing = jest
+        .spyOn(authService, 'endSessions')
+        .mockImplementation(async (...args) => {
+          await endSessions(...args);
+          throw new Error('no connection');
+        });
+
+      await expect(
+        authService.resetPassword(token, NEW_PASSWORD),
+      ).rejects.toThrow('no connection');
+
+      await expect(readTables()).resolves.toEqual(before);
+      failing.mockRestore();
+      await authService.resetPassword(token, NEW_PASSWORD);
+      await expect(passwordWorks(NEW_PASSWORD)).resolves.toBe(true);
+    });
+  });
+
+  describe('POST /api/auth/reset-password', () => {
+    const RULE = [
+      'Password must have at least 8 characters, a letter and a digit.',
+    ];
+    const REQUIRED = ['This field is required.'];
+
+    function reset(
+      token: unknown,
+      password: unknown = NEW_PASSWORD,
+      passwordConfirmation = password,
+    ) {
+      return post('reset-password', { token, password, passwordConfirmation });
+    }
+
+    function login(password: string) {
+      return post('login', { nameOrEmail: 'anna_k', password });
+    }
+
+    it('sets the password without logging the person in', async () => {
+      const anna = await saveAnna();
+      const cookie = await startSession(anna);
+      const token = await requestToken();
+
+      const response = await reset(token).expect(200);
+
+      // Empty, so it has no password data.
+      expect(response.body).toEqual({});
+      expect(response.get('Set-Cookie')).toBeUndefined();
+      await expect(sessionOwners()).resolves.toEqual([]);
+      const rows = await dataSource.query('SELECT * FROM account');
+      expect(JSON.stringify(rows)).not.toContain(NEW_PASSWORD);
+      const old = await getSession(cookie).expect(401);
+      expect(old.body).toEqual({ error: 'session_expired' });
+      await login(PASSWORD).expect(401);
+      await login(NEW_PASSWORD).expect(200);
+    });
+
+    it('refuses a used link', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await reset(token).expect(200);
+
+      const response = await reset(token, 'another123').expect(400);
+
+      expect(response.body).toEqual({ error: 'invalid_token' });
+      await expect(passwordWorks(NEW_PASSWORD)).resolves.toBe(true);
+    });
+
+    it('refuses a link that was used after the check', async () => {
+      await saveAnna();
+      const token = await requestToken();
+      await reset(token).expect(200);
+      jest.spyOn(authService, 'checkResetToken').mockResolvedValue(true);
+
+      const response = await reset(token, 'another123').expect(400);
+
+      expect(response.body).toEqual({ error: 'invalid_token' });
+    });
+
+    it.each([
+      ['an unknown token', { token: 'unknown' }],
+      ['a token that is no string', { token: 1 }],
+      ['a missing token', {}],
+      ['no body', undefined],
+    ])(
+      'reports %s before a bad password and ends no login',
+      async (_name, body) => {
+        await startSession(await saveAnna());
+        await requestToken();
+        const before = await readTables();
+
+        const response = await post(
+          'reset-password',
+          body && { ...body, password: 'short', passwordConfirmation: '' },
+        ).expect(400);
+
+        expect(response.body).toEqual({ error: 'invalid_token' });
+        await expect(readTables()).resolves.toEqual(before);
+      },
+    );
+
+    it.each([
+      ['a broken rule', 'abc1234', 'abc1234', { password: RULE }],
+      [
+        'different passwords',
+        'secret123',
+        'secret124',
+        { passwordConfirmation: ['Passwords do not match.'] },
+      ],
+      [
+        'empty fields',
+        '',
+        '',
+        { password: REQUIRED, passwordConfirmation: REQUIRED },
+      ],
+      [
+        'passwords that are no strings',
+        1,
+        1,
+        { password: REQUIRED, passwordConfirmation: REQUIRED },
+      ],
+    ])(
+      'names the fields for %s and keeps the link and the login',
+      async (_name, password, confirmation, errors) => {
+        await startSession(await saveAnna());
+        const token = await requestToken();
+        const before = await readTables();
+
+        const response = await reset(token, password, confirmation).expect(400);
+
+        expect(response.body).toEqual({ errors });
+        await expect(readTables()).resolves.toEqual(before);
+        await reset(token).expect(200);
+      },
+    );
+
+    it('refuses the token of a verification link', async () => {
+      const token = await verificationToken();
+
+      const response = await reset(token).expect(400);
+
+      expect(response.body).toEqual({ error: 'invalid_token' });
+      await expect(passwordWorks(PASSWORD)).resolves.toBe(true);
+    });
+
+    it('does not verify an email with the token of a reset link', async () => {
+      await saveAnna({ emailVerified: false });
+      const token = await requestToken();
+
+      const response = await post('verify-email', { token }).expect(400);
+
+      expect(response.body).toEqual({ error: 'invalid_token' });
+      await expect(
+        dataSource.getRepository(User).findOneByOrFail({ email: EMAIL }),
+      ).resolves.toMatchObject({ emailVerified: false });
     });
   });
 });

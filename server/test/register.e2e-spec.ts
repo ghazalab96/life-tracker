@@ -17,6 +17,7 @@ import {
   getFakeEmailService,
   truncateTables,
 } from './support/test-app';
+import { tokenInEmail } from './support/token-in-email';
 
 const USERNAME_IN_USE = ['This username is already in use.'];
 const EMAIL_IN_USE = ['This email is already in use.'];
@@ -88,14 +89,6 @@ describe('Registration (e2e)', () => {
     expect(response.body).toEqual({ errors });
     await expect(countAccounts()).resolves.toBe(before);
     expect(emails.attempts).toBe(0);
-  }
-
-  function tokenInEmail(body: string): string {
-    const match = /\/verify-email\?token=([\w-]+)$/m.exec(body);
-    if (!match) {
-      throw new Error('The email has no verification link');
-    }
-    return match[1];
   }
 
   describe('POST /api/auth/register', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const REQUIRED = 'This field is required.';
+export const REQUIRED = 'This field is required.';
 const USERNAME_FORMAT =
   'Username must be 3 to 30 characters: letters, digits, _ or -.';
 const EMAIL_FORMAT = 'Enter a valid email address.';
@@ -17,7 +17,8 @@ const usernameSchema = z
   .min(1, { error: REQUIRED, abort: true })
   .regex(/^[a-zA-Z0-9_-]{3,30}$/, { error: USERNAME_FORMAT });
 
-const emailSchema = z
+/** Trims and lowercases the address, so it can be compared with a stored one. */
+export const emailSchema = z
   .string({ error: REQUIRED })
   .trim()
   .toLowerCase()

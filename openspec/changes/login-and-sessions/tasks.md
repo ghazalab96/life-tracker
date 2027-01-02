@@ -84,11 +84,11 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 9. Check server and client together (both, after 1 to 8 and **after RA 6**)
 
-- [ ] 9.1 With everything running, go through the main flow and 9a, 9b, 9c and 9e by hand. For 9c set `banned` in the database. Verify that each step shows the text of the spec, and record the results in the pull request
-- [ ] 9.2 Go through 9d with an Administrator: register a normal account and change its `role` to `ADMINISTRATOR` in the database. Verify that the Administrator area opens and that `/home` leads back to it
-- [ ] 9.3 Log in with two browsers, one of them Safari. Verify that logging out in one does not change the other, and that the time-out message appears after `last_active_at` was moved back in the database
-- [ ] 9.4 Send 11 logins in one minute. Verify that the page shows "Too many attempts. Please try again in a minute." and that the login works again after the minute
-- [ ] 9.5 Run `openspec validate login-and-sessions --strict`. Verify that it reports the change as valid
+- [x] 9.1 With everything running, go through the main flow and 9a, 9b, 9c and 9e by hand. For 9c set `banned` in the database. Verify that each step shows the text of the spec, and record the results in the pull request
+- [x] 9.2 Go through 9d with an Administrator: register a normal account and change its `role` to `ADMINISTRATOR` in the database. Verify that the Administrator area opens and that `/home` leads back to it
+- [x] 9.3 Log in with two browsers, one of them Safari. Verify that logging out in one does not change the other, and that the time-out message appears after `last_active_at` was moved back in the database
+- [x] 9.4 Send 11 logins in one minute. Verify that the page shows "Too many attempts. Please try again in a minute." and that the login works again after the minute
+- [x] 9.5 Run `openspec validate login-and-sessions --strict`. Verify that it reports the change as valid
 
 ## Workflow follow-up
 

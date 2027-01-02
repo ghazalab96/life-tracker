@@ -157,6 +157,11 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* Links below a form. */
+form + p {
+  margin-top: 1.5rem;
+}
+
 .text-field {
   margin-bottom: 1rem;
 }

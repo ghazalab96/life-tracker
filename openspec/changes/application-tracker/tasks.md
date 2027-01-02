@@ -84,9 +84,9 @@ in this file.
 
 ## 5. Application classes and tables (Ali, after 1) [parallel with 2, 3, 4, 8 to 11]
 
-- [ ] 5.1 Add the enums, `JobApplication` with `changeStatus(s)` and `getProgress()`, and `StatusChange` (D5). Verify with unit tests: the first status gives one entry; the same status adds none; each step has its percentage; every scenario of "Progress of Rejected and Withdrawn"
-- [ ] 5.2 Generate the migration for `job_application` and `status_change`, check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`, and with e2e tests: dates come back as the same text; unknown job types and statuses are refused; deleting a tracker deletes its applications, and deleting an application deletes its history
-- [ ] 5.3 Add `job-application.schema.ts` with all rules and texts of D1 and D6. Verify with unit tests: each message; several errors together; each limit and one more; empty optional fields become `null`; 30 February, 29 February, the years 1899 and 2101, `24:00`; `javascript:` and a link without `http`; interviews are sorted; the date rule for every status when adding and when editing
+- [x] 5.1 Add the enums, `JobApplication` with `changeStatus(s)` and `getProgress()`, and `StatusChange` (D5). Verify with unit tests: the first status gives one entry; the same status adds none; each step has its percentage; every scenario of "Progress of Rejected and Withdrawn"
+- [x] 5.2 Generate the migration for `job_application` and `status_change`, check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`, and with e2e tests: dates come back as the same text; unknown job types and statuses are refused; deleting a tracker deletes its applications, and deleting an application deletes its history
+- [x] 5.3 Add `job-application.schema.ts` with all rules and texts of D1 and D6. Verify with unit tests: each message; several errors together; each limit and one more; empty optional fields become `null`; 30 February, 29 February, the years 1899 and 2101, `24:00`; `javascript:` and a link without `http`; interviews are sorted; the date rule for every status when adding and when editing
 
 ## 6. List, add and details endpoints (Ali, after 2 and 5) [parallel with 3, 8 to 11]
 

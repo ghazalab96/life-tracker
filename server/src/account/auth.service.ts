@@ -159,6 +159,16 @@ export class AuthService {
     return account;
   }
 
+  /**
+   * Ends the session of this browser and clears its cookie. Sessions of the
+   * same account in other browsers stay.
+   */
+  async logout(): Promise<void> {
+    // `false` means that another request ended the session first. The person
+    // is logged out in both cases.
+    await this.signInService.signOut();
+  }
+
   /** Usernames cannot contain "@", so there is never a doubt. */
   private async findAccount(nameOrEmail: string): Promise<Account | null> {
     if (nameOrEmail.includes('\0')) {

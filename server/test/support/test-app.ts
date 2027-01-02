@@ -1,5 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
@@ -7,19 +9,38 @@ import { configureApp } from '../../src/configure-app';
 import { EMAIL_SERVICE } from '../../src/email/email.service';
 import { FakeEmailService } from './fake-email.service';
 
+/** Replaces the counters of the rate limits and never refuses a request. */
+const noRateLimits: ThrottlerStorage = {
+  increment: () =>
+    Promise.resolve({
+      totalHits: 1,
+      timeToExpire: 0,
+      isBlocked: false,
+      timeToBlockExpire: 0,
+    }),
+};
+
 /**
  * Builds the whole app against the test database, with a `FakeEmailService`
  * (see `getFakeEmailService`). Close it after the tests.
+ *
+ * All tests send from one IP address, so the rate limits are off unless
+ * `rateLimits` is true.
  */
-export async function createTestApp(): Promise<INestApplication<App>> {
-  const moduleRef = await Test.createTestingModule({
+export async function createTestApp({ rateLimits = false } = {}): Promise<
+  NestExpressApplication<App>
+> {
+  const builder = Test.createTestingModule({
     imports: [AppModule],
   })
     .overrideProvider(EMAIL_SERVICE)
-    .useValue(new FakeEmailService())
-    .compile();
+    .useValue(new FakeEmailService());
+  if (!rateLimits) {
+    builder.overrideProvider(ThrottlerStorage).useValue(noRateLimits);
+  }
+  const moduleRef = await builder.compile();
 
-  const app = moduleRef.createNestApplication<INestApplication<App>>();
+  const app = moduleRef.createNestApplication<NestExpressApplication<App>>();
   configureApp(app);
   await app.init();
   return app;

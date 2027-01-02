@@ -47,15 +47,15 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 3. Logout on the server (server track, after 2, so **after RA 6**) [parallel with 4]
 
-- [ ] 3.1 Implement `AuthService.logout()` and `POST /api/auth/logout` in `SessionController` (D5, D6). Verify with e2e tests for a User and an Administrator: 200, the row is gone, the cookie is cleared and the old cookie no longer works
-- [ ] 3.2 Verify with e2e tests: with two logins of one account, logging out ends only one; without a cookie the answer is `not_logged_in`; after 31 minutes it is `session_expired`
+- [x] 3.1 Implement `AuthService.logout()` and `POST /api/auth/logout` in `SessionController` (D5, D6). Verify with e2e tests for a User and an Administrator: 200, the row is gone, the cookie is cleared and the old cookie no longer works
+- [x] 3.2 Verify with e2e tests: with two logins of one account, logging out ends only one; without a cookie the answer is `not_logged_in`; after 31 minutes it is `session_expired`
 
 ## 4. Rate limits on the server (server track, after 2, so **after RA 6**) [parallel with 3]
 
-- [ ] 4.1 Add `@nestjs/throttler`, `ThrottlerModule` and `RateLimitGuard` with the 429 body of D6. Let `createTestApp()` replace the counters, with the option `rateLimits: true` to keep them (D7). Verify that all existing e2e tests still pass
-- [ ] 4.2 Set 10 per minute on login, and 5 per minute each on registration and new verification link. Verify with e2e tests in a new file: the 11th login with the right password and the 6th registration and new link give 429 with `Retry-After`; no account is created and no email is sent
-- [ ] 4.3 Verify with e2e tests that the limits are separate for each endpoint and each IP address, and that a request works again after the minute
-- [ ] 4.4 Add a short part "Login and limits" to `README.md`: a login ends after 30 minutes without activity, the three limits, and the note about `trust proxy` for the deployment. Verify by reading it on the pull request
+- [x] 4.1 Add `@nestjs/throttler`, `ThrottlerModule` and `RateLimitGuard` with the 429 body of D6. Let `createTestApp()` replace the counters, with the option `rateLimits: true` to keep them (D7). Verify that all existing e2e tests still pass
+- [x] 4.2 Set 10 per minute on login, and 5 per minute each on registration and new verification link. Verify with e2e tests in a new file: the 11th login with the right password and the 6th registration and new link give 429 with `Retry-After`; no account is created and no email is sent
+- [x] 4.3 Verify with e2e tests that the limits are separate for each endpoint and each IP address, and that a request works again after the minute
+- [x] 4.4 Add a short part "Login and limits" to `README.md`: a login ends after 30 minutes without activity, the three limits, and the note about `trust proxy` for the deployment. Verify by reading it on the pull request
 
 ## 5. Client base (client track) [parallel with 1, 2, 3 and 4]
 

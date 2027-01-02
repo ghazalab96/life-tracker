@@ -73,9 +73,9 @@ in this file.
 
 ## 3. Home page (Ghazal, after 4 **and after LS 7**) [parallel with 5 to 11]
 
-- [ ] 3.1 Show the list of trackers on `HomePage.tsx`, each with a link to `/trackers/:trackerId`; keep the username and "Log out" (D7). Verify with tests: names in the order of the answer; "You have no trackers yet."; a network error shows the general message and not the empty text; `session_expired` opens the login page
-- [ ] 3.2 Add `NewTracker.tsx` with the button and the form. Verify with tests: an empty name and only spaces show "This field is required." and nothing is sent; 201 shows the new tracker in the list and closes the form; a field error of the server is shown next to the field; "Cancel" sends nothing; the button is disabled while the request runs; a network error keeps the text; `session_expired` opens the login page
-- [ ] 3.3 Check the page at 360 px width with no tracker, many trackers, a name of 60 characters without a space and the open form with an error. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 3.1 Show the list of trackers on `HomePage.tsx`, each with a link to `/trackers/:trackerId`; keep the username and "Log out" (D7). Verify with tests: names in the order of the answer; "You have no trackers yet."; a network error shows the general message and not the empty text; `session_expired` opens the login page
+- [x] 3.2 Add `NewTracker.tsx` with the button and the form. Verify with tests: an empty name and only spaces show "This field is required." and nothing is sent; 201 shows the new tracker in the list and closes the form; a field error of the server is shown next to the field; "Cancel" sends nothing; the button is disabled while the request runs; a network error keeps the text; `session_expired` opens the login page
+- [x] 3.3 Check the page at 360 px width with no tracker, many trackers, a name of 60 characters without a space and the open form with an error. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 4. Client base (Ali) [parallel with 1 and 2]
 

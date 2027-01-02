@@ -22,7 +22,10 @@ const noConnection: Answer = async () => {
 const notLoggedIn = answer(401, { error: 'not_logged_in' })
 const expired = answer(401, { error: 'session_expired' })
 
-/** Gives the answers one after the other; the last one stays. */
+/**
+ * Gives the answers one after the other; the last one stays. Returns the stub
+ * of the session, which does not count the home page's request for trackers.
+ */
 function stubSession(...answers: Answer[]) {
   const fetchStub = vi.fn<typeof fetch>(async (url, init) => {
     if (`${init?.method} ${url}` !== 'GET /api/auth/session') {
@@ -30,7 +33,14 @@ function stubSession(...answers: Answer[]) {
     }
     return (answers.length > 1 ? answers.shift()! : answers[0])()
   })
-  vi.stubGlobal('fetch', fetchStub)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(async (url, init) =>
+      url === '/api/trackers'
+        ? Response.json({ trackers: [] })
+        : fetchStub(url, init),
+    ),
+  )
   return fetchStub
 }
 
@@ -47,18 +57,23 @@ const heading = (name: string) => screen.queryByRole('heading', { name })
 const findHeading = (name: string) => screen.findByRole('heading', { name })
 
 const PAGES = [
-  ['/home', 'Home', USER],
-  ['/admin', 'Administrator area', ADMINISTRATOR],
+  ['/home', 'Home', USER, 'You have no trackers yet.'],
+  [
+    '/admin',
+    'Administrator area',
+    ADMINISTRATOR,
+    'The tools for Administrators will be here soon.',
+  ],
 ] as const
 
-describe.each(PAGES)('%s', (path, title, person) => {
+describe.each(PAGES)('%s', (path, title, person, text) => {
   it('shows the page with the username and a short text', async () => {
     stubSession(answer(200, person))
     openApp(path)
 
     expect(await findHeading(title)).toBeInTheDocument()
     expect(screen.getByText(person.username)).toBeInTheDocument()
-    expect(screen.getByText(/will be here soon\.$/)).toBeInTheDocument()
+    expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
   })
 

@@ -1,0 +1,74 @@
+/* Trackers on the home page. Colours and shapes come from `index.css`. */
+.trackers {
+  margin: 1.5rem 0;
+}
+
+.trackers h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.tracker-list {
+  display: grid;
+  /* `minmax(0, …)` keeps a long name from making the column wider. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole card is the link, so it is easy to tap. */
+.tracker-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+  color: var(--text);
+  background: var(--background);
+  text-decoration: none;
+}
+
+.tracker-card:hover {
+  border-color: var(--field-border);
+}
+
+.tracker-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* An arrow that shows that the card opens something. */
+.tracker-card::after {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--link);
+  border-width: 2px 2px 0 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.new-tracker {
+  padding: 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+}
+
+.new-tracker-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.new-tracker .new-tracker-cancel {
+  color: var(--link);
+  background: transparent;
+}

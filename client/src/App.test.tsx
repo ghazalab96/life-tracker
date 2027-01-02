@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+
+// The verification page sends a request as soon as it opens.
+beforeEach(() => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+})
 
 function openApp(path: string) {
   render(

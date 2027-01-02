@@ -287,6 +287,9 @@ loaded history, in the order of `id`.
 Zod schemas on the server, like RA D6: `tracker.schema.ts` in `tracker-core` and
 `job-application.schema.ts` in `application-tracker`. The client checks only the
 empty required fields, and shows the messages of the server for everything else.
+The form also refuses a date or time that is only partly filled in (`badInput` of
+the browser) with the text of D1, because its value is empty and the server could
+not notice it.
 
 | Status | Date when adding | Date when editing | Date when changing to it |
 |--------|------------------|-------------------|--------------------------|

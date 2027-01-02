@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
+import ApplicationListPage from './applications/ApplicationListPage.tsx'
+import NewApplicationPage from './applications/NewApplicationPage.tsx'
 import AdminPage from './pages/AdminPage.tsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.tsx'
 import HomePage from './pages/HomePage.tsx'
@@ -31,6 +33,14 @@ function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route element={<RequireSession role="USER" />}>
               <Route path="/home" element={<HomePage />} />
+              <Route
+                path="/trackers/:trackerId"
+                element={<ApplicationListPage />}
+              />
+              <Route
+                path="/trackers/:trackerId/applications/new"
+                element={<NewApplicationPage />}
+              />
             </Route>
             <Route element={<RequireSession role="ADMINISTRATOR" />}>
               <Route path="/admin" element={<AdminPage />} />

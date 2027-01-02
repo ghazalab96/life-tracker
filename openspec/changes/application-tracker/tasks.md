@@ -104,16 +104,16 @@ in this file.
 
 ## 8. List page (Ali, after 4 **and after LS 7**) [parallel with 1, 2, 3, 5, 6, 7]
 
-- [ ] 8.1 Add `ProgressBar`. Verify with tests: 0, 50 and 100 %; the role, the label and the visible number
-- [ ] 8.2 Add `ApplicationListPage` and its route in `App.tsx`, for Users only (D7). Verify with tests: name of the tracker and all fields of the list with their names; "No applications yet."; "Add application" for Owner and Editor and not for a Viewer; `not_found`, `session_expired` and a network error; a person who is not logged in sees the login page
-- [ ] 8.3 Check the page at 360 px width with many applications and long names without spaces. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 8.1 Add `ProgressBar`. Verify with tests: 0, 50 and 100 %; the role, the label and the visible number
+- [x] 8.2 Add `ApplicationListPage` and its route in `App.tsx`, for Users only (D7). Verify with tests: name of the tracker and all fields of the list with their names; "No applications yet."; "Add application" for Owner and Editor and not for a Viewer; `not_found`, `session_expired` and a network error; a person who is not logged in sees the login page
+- [x] 8.3 Check the page at 360 px width with many applications and long names without spaces. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 9. Form for a new application (Ali, after 8) [parallel with 2, 3, 5, 6, 7]
 
-- [ ] 9.1 Add `SelectField`, built like `TextField`. Verify with tests: the label, the values, and an error that is linked to the field
-- [ ] 9.2 Add `ApplicationForm` with all fields of D7, also adding and removing interviews. Verify with tests: Applied is chosen and no job type; empty required fields show "This field is required." and nothing is sent; the application date is optional only for Wishlist; an interview row that is fully empty is not sent
-- [ ] 9.3 Add `NewApplicationPage` and its route. Verify with tests: the body of D1; 201 opens the list; field errors appear next to their fields and the first one has the focus; a network error keeps all entered data; `no_permission` shows "You can only look at this tracker."; a Viewer who opens the address sees the same text and no form
-- [ ] 9.4 Check the form at 360 px width with every error and three interviews. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 9.1 Add `SelectField`, built like `TextField`. Verify with tests: the label, the values, and an error that is linked to the field
+- [x] 9.2 Add `ApplicationForm` with all fields of D7, also adding and removing interviews. Verify with tests: Applied is chosen and no job type; empty required fields show "This field is required." and nothing is sent; the application date is optional only for Wishlist; an interview row that is fully empty is not sent
+- [x] 9.3 Add `NewApplicationPage` and its route. Verify with tests: the body of D1; 201 opens the list; field errors appear next to their fields and the first one has the focus; a network error keeps all entered data; `no_permission` shows "You can only look at this tracker."; a Viewer who opens the address sees the same text and no form
+- [x] 9.4 Check the form at 360 px width with every error and three interviews. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 10. Details and editing (Ali, after 9) [parallel with 2, 3, 5, 6, 7]
 

@@ -3,16 +3,21 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   HttpCode,
   HttpStatus,
   Post,
   ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { AuthService } from './auth.service';
+import { LoginRefusedError } from './login-refused.error';
+import { loginSchema } from './login.schema';
 import { RegistrationRefusedError } from './registration-refused.error';
 import { REQUIRED } from './registration.schema';
 import { RegistrationValidator } from './registration.validator';
+import { type SessionInfo, toSessionInfo } from './session-info';
 
 const verifyEmailSchema = z.object({ token: z.string() });
 const verificationEmailSchema = z.object({ email: z.string().trim().min(1) });
@@ -48,6 +53,30 @@ export class AuthController {
     } catch (error) {
       if (error instanceof RegistrationRefusedError) {
         throw new BadRequestException({ errors: error.errors });
+      }
+      throw error;
+    }
+  }
+
+  /** Also sets the session cookie; `SignInService` does that. */
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(@Body() body: unknown): Promise<SessionInfo> {
+    const input = loginSchema.safeParse(body);
+    if (!input.success) {
+      throw new BadRequestException({
+        errors: z.flattenError(input.error).fieldErrors,
+      });
+    }
+
+    const { nameOrEmail, password } = input.data;
+    try {
+      return toSessionInfo(await this.authService.login(nameOrEmail, password));
+    } catch (error) {
+      if (error instanceof LoginRefusedError) {
+        throw error.code === 'wrong_credentials'
+          ? new UnauthorizedException({ error: error.code })
+          : new ForbiddenException({ error: error.code });
       }
       throw error;
     }

@@ -40,10 +40,10 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 2. Login on the server (server track, after 1 **and after RA 6**)
 
-- [ ] 2.1 Add the Zod schema for the login body with the keys and the message of D6. Verify with unit tests: missing, empty and non-string fields; spaces around `nameOrEmail` are removed; the password is not changed
-- [ ] 2.2 Implement `AuthService.login(nameOrEmail, password)` and `LoginRefusedError` (D5). Verify with e2e tests: login with username and with email, both in another case; wrong password and unknown name give the same code; an unknown name also runs one password check
-- [ ] 2.3 Verify the order of the refusals with e2e tests: banned, not verified, and both at once (banned wins), each with the right and with a wrong password; an Administrator can log in
-- [ ] 2.4 Add `POST /api/auth/login` to `AuthController` (D6). Verify with e2e tests: every status and body of the contract; the cookie is `HttpOnly` and `SameSite=Lax`; its value is not in the database; no refused login creates a session; a second login in the same browser deletes the first session; a login sent from another website is refused
+- [x] 2.1 Add the Zod schema for the login body with the keys and the message of D6. Verify with unit tests: missing, empty and non-string fields; spaces around `nameOrEmail` are removed; the password is not changed
+- [x] 2.2 Implement `AuthService.login(nameOrEmail, password)` and `LoginRefusedError` (D5). Verify with e2e tests: login with username and with email, both in another case; wrong password and unknown name give the same code; an unknown name also runs one password check
+- [x] 2.3 Verify the order of the refusals with e2e tests: banned, not verified, and both at once (banned wins), each with the right and with a wrong password; an Administrator can log in
+- [x] 2.4 Add `POST /api/auth/login` to `AuthController` (D6). Verify with e2e tests: every status and body of the contract; the cookie is `HttpOnly` and `SameSite=Lax`; its value is not in the database; no refused login creates a session; a second login in the same browser deletes the first session; a login sent from another website is refused
 
 ## 3. Logout on the server (server track, after 2, so **after RA 6**) [parallel with 4]
 

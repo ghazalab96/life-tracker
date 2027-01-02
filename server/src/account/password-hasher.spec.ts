@@ -1,4 +1,8 @@
-import { hashPassword, verifyPassword } from './password-hasher';
+import {
+  DUMMY_PASSWORD_HASH,
+  hashPassword,
+  verifyPassword,
+} from './password-hasher';
 
 describe('password hasher', () => {
   const password = 'pä$$ w0rd';
@@ -44,6 +48,18 @@ describe('password hasher', () => {
     await expect(
       verifyPassword('password', `scrypt$10$8$16$${salt}$${key}`),
     ).resolves.toBe(true);
+  });
+
+  it('has a dummy hash with the same settings as a real one', async () => {
+    const shape = (hash: string) => {
+      const [name, log2N, r, p, salt, key] = hash.split('$');
+      return [name, log2N, r, p, salt.length, key.length];
+    };
+
+    expect(shape(DUMMY_PASSWORD_HASH)).toEqual(shape(stored));
+    await expect(verifyPassword(password, DUMMY_PASSWORD_HASH)).resolves.toBe(
+      false,
+    );
   });
 
   it('refuses a stored value it does not understand', async () => {

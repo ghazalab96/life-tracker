@@ -7,6 +7,7 @@ import RegisterDonePage from './pages/RegisterDonePage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
 import ResendVerificationPage from './pages/ResendVerificationPage.tsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.tsx'
+import RequireSession from './session/RequireSession.tsx'
 
 function App() {
   return (
@@ -24,8 +25,12 @@ function App() {
             <Route path="/register/done" element={<RegisterDonePage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/verify-email/resend" element={<ResendVerificationPage />} />
-            <Route path="/home" element={<HomePage />} />
-            <Route path="/admin" element={<AdminPage />} />
+            <Route element={<RequireSession role="USER" />}>
+              <Route path="/home" element={<HomePage />} />
+            </Route>
+            <Route element={<RequireSession role="ADMINISTRATOR" />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>

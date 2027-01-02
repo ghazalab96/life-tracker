@@ -73,6 +73,8 @@ function RegisterPage() {
         password: '',
         passwordConfirmation: '',
       }))
+    } else if (result.error === 'too_many_attempts') {
+      setMessage('Too many attempts. Please try again in a minute.')
     } else {
       setMessage('Something went wrong. Please try again later.')
     }

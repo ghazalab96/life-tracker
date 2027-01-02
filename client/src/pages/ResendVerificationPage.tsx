@@ -14,6 +14,10 @@ const NOT_SENT: Message = {
   kind: 'error',
   message: 'We could not send the verification email. Please try again later.',
 }
+const TOO_MANY: Message = {
+  kind: 'error',
+  message: 'Too many attempts. Please try again in a minute.',
+}
 const FAILED: Message = {
   kind: 'error',
   message: 'Something went wrong. Please try again later.',
@@ -54,6 +58,8 @@ function ResendVerificationPage() {
       setErrors(result.errors.email)
     } else if ('error' in result && result.error === 'email_not_sent') {
       setMessage(NOT_SENT)
+    } else if ('error' in result && result.error === 'too_many_attempts') {
+      setMessage(TOO_MANY)
     } else {
       setMessage(FAILED)
     }

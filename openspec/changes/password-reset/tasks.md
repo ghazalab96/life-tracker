@@ -53,9 +53,9 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 4. Page for the new password (client track) [parallel with 1, 2 and 3]
 
-- [ ] 4.1 Build `ResetPasswordPage` with the check of the link (D7), as a new file without a route. Verify with tests in a new `ResetPasswordPage.test.tsx`: a valid link shows the form; `invalid_token` and a missing token show "This link has expired or was already used." with "Send a new link" to `/forgot-password` and no fields; a network error shows the general message and no form; only one check is sent under React Strict Mode
-- [ ] 4.2 Add the form for the new password. Verify with tests: empty fields show "This field is required." and nothing is sent; the passwords are sent exactly as typed; the button is disabled while the request runs; field errors appear next to their fields, both fields are empty and the first wrong one has the focus
-- [ ] 4.3 Handle the other answers. Verify with tests: 200 opens `/login` and the back button does not return to the link; `invalid_token` shows the page for a refused link; a network error keeps the form and shows the general message
+- [x] 4.1 Build `ResetPasswordPage` with the check of the link (D7), as a new file without a route. Verify with tests in a new `ResetPasswordPage.test.tsx`: a valid link shows the form; `invalid_token` and a missing token show "This link has expired or was already used." with "Send a new link" to `/forgot-password` and no fields; a network error shows the general message and no form; only one check is sent under React Strict Mode
+- [x] 4.2 Add the form for the new password. Verify with tests: empty fields show "This field is required." and nothing is sent; the passwords are sent exactly as typed; the button is disabled while the request runs; field errors appear next to their fields, both fields are empty and the first wrong one has the focus
+- [x] 4.3 Handle the other answers. Verify with tests: 200 opens `/login` and the back button does not return to the link; `invalid_token` shows the page for a refused link; a network error keeps the form and shows the general message
 
 ## 5. Routes and "Forgot password" (client track, after 3 and 4, **and after LS 6 and LS 7**)
 

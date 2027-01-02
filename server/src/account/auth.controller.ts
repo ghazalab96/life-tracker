@@ -1,3 +1,4 @@
+import { Authenticate } from '@nestjs/authentication';
 import {
   BadRequestException,
   Body,
@@ -16,6 +17,9 @@ import { RegistrationValidator } from './registration.validator';
 const verifyEmailSchema = z.object({ token: z.string() });
 const verificationEmailSchema = z.object({ email: z.string().trim().min(1) });
 
+// Open to Visitors. Not @Public(), which would skip the cookie, so the request
+// would not restart the 30 minutes of a logged-in person.
+@Authenticate({ optional: true })
 @Controller('auth')
 export class AuthController {
   constructor(

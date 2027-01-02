@@ -7,6 +7,7 @@ import {
 } from '../src/account/account.entity';
 import { AdminPermission, TokenType } from '../src/account/account.enums';
 import { Administrator } from '../src/account/administrator.entity';
+import { Session } from '../src/account/session.entity';
 import { Token } from '../src/account/token.entity';
 import { User } from '../src/account/user.entity';
 import { createTestApp, truncateTables } from './support/test-app';
@@ -166,11 +167,31 @@ describe('Account tables (e2e)', () => {
     await expect(dataSource.getRepository(Token).count()).resolves.toBe(0);
   });
 
+  it('deletes the sessions together with their account', async () => {
+    const anna = await saveUser('anna', 'anna@example.com');
+    const ben = await saveUser('ben', 'ben@example.com');
+    const sessions = dataSource.getRepository(Session);
+    const times = {
+      createdAt: new Date(),
+      lastActiveAt: new Date(),
+      expiresAt: new Date('2030-01-01T00:00:00Z'),
+    };
+    await sessions.insert([
+      { id: 'a'.repeat(64), accountId: anna.id, ...times },
+      { id: 'b'.repeat(64), accountId: ben.id, ...times },
+    ]);
+
+    await dataSource.getRepository(User).delete(anna.id);
+
+    const left = await sessions.find();
+    expect(left.map((session) => session.accountId)).toEqual([ben.id]);
+  });
+
   it('allows NULL only where the design says so', async () => {
     // A generated migration would try to undo this, see user.entity.ts.
     const columns: { name: string }[] = await dataSource.query(
       `SELECT column_name AS name FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name IN ('account', 'token')
+       WHERE table_schema = 'public' AND table_name IN ('account', 'token', 'session')
          AND is_nullable = 'YES'
        ORDER BY column_name`,
     );

@@ -31,12 +31,12 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 1. Session base on the server (server track) [parallel with 5, 6, 7, 8]
 
-- [ ] 1.1 Add `@nestjs/authentication`; add the entity `Session` and generate the migration for the table `session` (D2). Check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`, and with an e2e test that deleting an account deletes its sessions
-- [ ] 1.2 Add `SessionStore` and register it with `AuthenticationStorage` (D2). Verify with e2e tests: save and read a session; activity only moves forward; activity does not bring a deleted session back; deleting twice gives `true`, then `false`; creating a session removes rows whose `expires_at` has passed
-- [ ] 1.3 Add `session.options.ts` with the settings of D1 and register `AuthenticationModule.forRootAsync`. Verify with unit tests: `secure` is on for an `https` address and off for `http`; `trustedOrigins` has the origin of `APP_URL`
-- [ ] 1.4 Add `SessionAuth`, and mark `AuthController` and `AppController` with `@Authenticate({ optional: true })` (D3). Verify with e2e tests that `GET /api` and all registration tests still pass without a cookie
-- [ ] 1.5 Add `SessionErrorFilter` (D4) and `SessionController` with `GET /api/auth/session` (D6). Verify with e2e tests, using sessions made with `SessionService`: a valid cookie gives `username` and `role` and no password hash; no cookie gives `not_logged_in`; an invented cookie gives `session_expired` and clears the cookie
-- [ ] 1.6 Verify the 30 minutes with e2e tests that move `last_active_at`: 29 minutes ago works and sets the time to now; 31 minutes ago gives `session_expired`; a request to an open endpoint with a cookie also restarts the time
+- [x] 1.1 Add `@nestjs/authentication`; add the entity `Session` and generate the migration for the table `session` (D2). Check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`, and with an e2e test that deleting an account deletes its sessions
+- [x] 1.2 Add `SessionStore` and register it with `AuthenticationStorage` (D2). Verify with e2e tests: save and read a session; activity only moves forward; activity does not bring a deleted session back; deleting twice gives `true`, then `false`; creating a session removes rows whose `expires_at` has passed
+- [x] 1.3 Add `session.options.ts` with the settings of D1 and register `AuthenticationModule.forRootAsync`. Verify with unit tests: `secure` is on for an `https` address and off for `http`; `trustedOrigins` has the origin of `APP_URL`
+- [x] 1.4 Add `SessionAuth`, and mark `AuthController` and `AppController` with `@Authenticate({ optional: true })` (D3). Verify with e2e tests that `GET /api` and all registration tests still pass without a cookie
+- [x] 1.5 Add `SessionErrorFilter` (D4) and `SessionController` with `GET /api/auth/session` (D6). Verify with e2e tests, using sessions made with `SessionService`: a valid cookie gives `username` and `role` and no password hash; no cookie gives `not_logged_in`; an invented cookie gives `session_expired` and clears the cookie
+- [x] 1.6 Verify the 30 minutes with e2e tests that move `last_active_at`: 29 minutes ago works and sets the time to now; 31 minutes ago gives `session_expired`; a request to an open endpoint with a cookie also restarts the time
 
 ## 2. Login on the server (server track, after 1 **and after RA 6**)
 

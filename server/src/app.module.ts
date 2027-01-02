@@ -1,7 +1,9 @@
+import { AuthenticationModule } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccountModule } from './account/account.module';
+import { sessionOptions } from './account/session.options';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ENV_FILE_PATH, type Env, validateEnv } from './config/env';
@@ -26,6 +28,14 @@ import { EmailModule } from './email/email.module';
           DB_PASSWORD: config.get('DB_PASSWORD', { infer: true }),
         }),
         autoLoadEntities: true,
+      }),
+    }),
+    // Its global guard: every endpoint needs a login unless it is marked with
+    // @Authenticate({ optional: true }).
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        session: sessionOptions(config.get('APP_URL', { infer: true })),
       }),
     }),
     AccountModule,

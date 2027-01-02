@@ -58,10 +58,10 @@ group or groups named.
 
 ## 6. Verification and new link on the server (track A, after 5)
 
-- [ ] 6.1 Implement `AuthService.verifyEmail(token)` as in D8 with the `WHERE used = false` update. Verify with e2e tests: a valid token verifies and is marked used; a used, expired (`expires_at` set in the past), unknown or `RESET` token returns `false` and changes nothing; a token 23 h 59 min old still works
-- [ ] 6.2 Add `POST /api/auth/verify-email` as in D9. Verify with e2e tests for 200 and for 400 `invalid_token`
-- [ ] 6.3 Implement `AuthService.requestVerificationEmail(email)`, which replaces older unused verification tokens and sends a new email. Verify with e2e tests: the email is matched regardless of case; after a new link the old token is refused and the new one works; unknown, verified and Administrator emails send nothing
-- [ ] 6.4 Add `POST /api/auth/verification-email` as in D9. Verify with e2e tests: 202 for unverified, unknown and verified emails; 503 `email_not_sent` after two send failures for an unverified account
+- [x] 6.1 Implement `AuthService.verifyEmail(token)` as in D8 with the `WHERE used = false` update. Verify with e2e tests: a valid token verifies and is marked used; a used, expired (`expires_at` set in the past), unknown or `RESET` token returns `false` and changes nothing; a token 23 h 59 min old still works
+- [x] 6.2 Add `POST /api/auth/verify-email` as in D9. Verify with e2e tests for 200 and for 400 `invalid_token`
+- [x] 6.3 Implement `AuthService.requestVerificationEmail(email)`, which replaces older unused verification tokens and sends a new email. Verify with e2e tests: the email is matched regardless of case; after a new link the old token is refused and the new one works; unknown, verified and Administrator emails send nothing
+- [x] 6.4 Add `POST /api/auth/verification-email` as in D9. Verify with e2e tests: 202 for unverified, unknown and verified emails; 503 `email_not_sent` after two send failures for an unverified account
 
 ## 7. Registration pages in the client (track B, after 4) [parallel with 8]
 

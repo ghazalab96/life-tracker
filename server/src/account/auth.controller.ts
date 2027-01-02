@@ -1,7 +1,20 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { z } from 'zod';
 import { AuthService } from './auth.service';
 import { RegistrationRefusedError } from './registration-refused.error';
+import { REQUIRED } from './registration.schema';
 import { RegistrationValidator } from './registration.validator';
+
+const verifyEmailSchema = z.object({ token: z.string() });
+const verificationEmailSchema = z.object({ email: z.string().trim().min(1) });
 
 @Controller('auth')
 export class AuthController {
@@ -34,5 +47,34 @@ export class AuthController {
       }
       throw error;
     }
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  async verifyEmail(@Body() body: unknown): Promise<{ verified: true }> {
+    const input = verifyEmailSchema.safeParse(body);
+    if (
+      !input.success ||
+      !(await this.authService.verifyEmail(input.data.token))
+    ) {
+      throw new BadRequestException({ error: 'invalid_token' });
+    }
+    return { verified: true };
+  }
+
+  @Post('verification-email')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async requestVerificationEmail(
+    @Body() body: unknown,
+  ): Promise<Record<string, never>> {
+    const input = verificationEmailSchema.safeParse(body);
+    if (!input.success) {
+      throw new BadRequestException({ errors: { email: [REQUIRED] } });
+    }
+    if (!(await this.authService.requestVerificationEmail(input.data.email))) {
+      throw new ServiceUnavailableException({ error: 'email_not_sent' });
+    }
+    // The same answer whether or not an account uses the email.
+    return {};
   }
 }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { JOB_TYPE_NAMES, STATUS_NAMES } from './application.ts'
+import {
+  JOB_TYPE_NAMES,
+  needsApplicationDate,
+  STATUS_NAMES,
+  type ApplicationStatus,
+} from './application.ts'
 
 // Compared as lists, because the form offers the values in this order.
 describe('JOB_TYPE_NAMES', () => {
@@ -26,5 +31,19 @@ describe('STATUS_NAMES', () => {
       ['REJECTED', 'Rejected'],
       ['WITHDRAWN', 'Withdrawn'],
     ])
+  })
+})
+
+describe('needsApplicationDate', () => {
+  it.each<[ApplicationStatus, boolean]>([
+    ['WISHLIST', false],
+    ['APPLIED', true],
+    ['INTERVIEW', true],
+    ['OFFER', true],
+    ['ACCEPTED', true],
+    ['REJECTED', false],
+    ['WITHDRAWN', false],
+  ])('for %s is %s', (status, needed) => {
+    expect(needsApplicationDate(status)).toBe(needed)
   })
 })

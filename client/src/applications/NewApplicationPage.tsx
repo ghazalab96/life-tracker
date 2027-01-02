@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { getJson } from '../api/getJson.ts'
 import { postJson } from '../api/postJson.ts'
 import { REQUEST_FAILED, type RequestResult } from '../api/request.ts'
@@ -8,6 +8,7 @@ import { toLogin } from '../session/session.ts'
 import { canEdit, type Tracker } from '../trackers/tracker.ts'
 import type { Application } from './application.ts'
 import ApplicationForm, { type NewApplication } from './ApplicationForm.tsx'
+import BackLink from './BackLink.tsx'
 import { errorMessage } from './errorMessage.ts'
 
 /** Why the form cannot be shown, or `undefined` if it can. */
@@ -82,15 +83,7 @@ function NewApplicationPage() {
           <ApplicationForm onSave={save} onCancel={() => navigate(listPath)} />
         </>
       )}
-      {error && (
-        <p>
-          {error === 'not_found' ? (
-            <Link to="/home">Back to home</Link>
-          ) : (
-            <Link to={listPath}>Back to the list</Link>
-          )}
-        </p>
-      )}
+      {error && <BackLink listPath={listPath} error={error} />}
     </>
   )
 }

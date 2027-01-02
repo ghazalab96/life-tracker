@@ -11,7 +11,9 @@ import SelectField from '../components/SelectField.tsx'
 import TextField from '../components/TextField.tsx'
 import {
   JOB_TYPE_NAMES,
+  needsApplicationDate,
   STATUS_NAMES,
+  type Application,
   type ApplicationData,
   type ApplicationStatus,
   type JobType,
@@ -20,7 +22,7 @@ import { errorMessage } from './errorMessage.ts'
 import InterviewFields, { type InterviewRow } from './InterviewFields.tsx'
 import './applications.css'
 
-/** What the form sends for a new application. */
+/** What the form sends. When editing, the status is the saved one. */
 export type NewApplication = ApplicationData & { status: ApplicationStatus }
 
 type Values = {
@@ -47,16 +49,35 @@ const EMPTY_FORM: Values = {
   documents: '',
 }
 
-// Every new application needs a date, except a wish.
-function needsDate(status: ApplicationStatus): boolean {
-  return status !== 'WISHLIST'
+function savedValues(application: Application): Values {
+  return {
+    company: application.company,
+    position: application.position,
+    jobType: application.jobType,
+    status: application.status,
+    applicationDate: application.applicationDate ?? '',
+    deadline: application.deadline ?? '',
+    link: application.link ?? '',
+    location: application.location ?? '',
+    contactPerson: application.contactPerson ?? '',
+    salary: application.salary ?? '',
+    documents: application.documents ?? '',
+  }
+}
+
+function savedInterviews(application: Application): InterviewRow[] {
+  return application.interviewDates.map(({ date, time }, index) => ({
+    key: index,
+    date,
+    time: time ?? '',
+  }))
 }
 
 // This and `findPartlyFilled` are the only checks on this side. All other rules
 // and their messages come from the server, so that they exist once (design D6).
-function findEmptyFields(values: Values): FieldErrors {
+function findEmptyFields(values: Values, dateNeeded: boolean): FieldErrors {
   const required: (keyof Values)[] = ['company', 'position', 'jobType']
-  if (needsDate(values.status)) {
+  if (dateNeeded) {
     required.push('applicationDate')
   }
   return Object.fromEntries(
@@ -81,6 +102,11 @@ function findPartlyFilled(form: HTMLFormElement): FieldErrors {
 
 type ApplicationFormProps = {
   /**
+   * The saved application to edit. The form then has no status, which is
+   * changed only on the details page. Without it, the form is for a new one.
+   */
+  application?: Application
+  /**
    * Sends the data. The form shows the errors of the result; what happens
    * after a success is up to the page.
    */
@@ -89,14 +115,27 @@ type ApplicationFormProps = {
 }
 
 /** The form with all fields of an application. */
-function ApplicationForm({ onSave, onCancel }: ApplicationFormProps) {
+function ApplicationForm({
+  application,
+  onSave,
+  onCancel,
+}: ApplicationFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
-  const [values, setValues] = useState(EMPTY_FORM)
-  const [interviews, setInterviews] = useState<InterviewRow[]>([])
+  const [values, setValues] = useState(() =>
+    application ? savedValues(application) : EMPTY_FORM,
+  )
+  const [interviews, setInterviews] = useState(() =>
+    application ? savedInterviews(application) : [],
+  )
   const [wrongInterviews, setWrongInterviews] = useState<number[]>([])
   const [errors, setErrors] = useState<FieldErrors>({})
   const [message, setMessage] = useState<string>()
   const [busy, setBusy] = useState(false)
+
+  // Every new application needs a date, except a wish (design D6).
+  const dateNeeded = application
+    ? needsApplicationDate(application.status)
+    : values.status !== 'WISHLIST'
 
   // Every refused save sets a new `errors` object, so this also runs when the
   // same field is wrong twice in a row.
@@ -119,7 +158,7 @@ function ApplicationForm({ onSave, onCancel }: ApplicationFormProps) {
 
     // In this order: a partly filled required date is not "empty".
     const wrongFields = {
-      ...findEmptyFields(values),
+      ...findEmptyFields(values, dateNeeded),
       ...findPartlyFilled(event.currentTarget),
     }
     setErrors(wrongFields)
@@ -168,7 +207,6 @@ function ApplicationForm({ onSave, onCancel }: ApplicationFormProps) {
     onChange: handleChange,
     errors: errors[name],
   })
-  const dateNeeded = needsDate(values.status)
 
   return (
     // noValidate: our own messages instead of the browser's.
@@ -182,12 +220,14 @@ function ApplicationForm({ onSave, onCancel }: ApplicationFormProps) {
         placeholder="Please choose"
         {...field('jobType')}
       />
-      <SelectField
-        label="Status"
-        required
-        options={STATUS_NAMES}
-        {...field('status')}
-      />
+      {!application && (
+        <SelectField
+          label="Status"
+          required
+          options={STATUS_NAMES}
+          {...field('status')}
+        />
+      )}
       <TextField
         label={dateNeeded ? 'Application date' : 'Application date (optional)'}
         type="date"

@@ -4,7 +4,10 @@ import InterviewInput from './InterviewInput.tsx'
 
 /** One row of the form. Empty fields are empty texts. */
 export type InterviewRow = {
-  /** Only for React and for `wrongKeys`; never sent. */
+  /**
+   * Only for React and for `wrongKeys`; never sent. The rows that are there
+   * from the start are numbered from 0.
+   */
   key: number
   date: string
   time: string
@@ -31,7 +34,7 @@ function InterviewFields({
 }: InterviewFieldsProps) {
   const id = useId()
   const errorId = `${id}-error`
-  const nextKey = useRef(0)
+  const nextKey = useRef(rows.length)
   const addButton = useRef<HTMLButtonElement>(null)
   const serverErrors = errors.interviewDates ?? []
   const hasErrors = serverErrors.length > 0

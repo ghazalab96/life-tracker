@@ -72,15 +72,15 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 7. Inner pages and "Log out" (client track, after 5) [parallel with 6 and 8]
 
-- [ ] 7.1 Add `RequireSession` and use it for `/home` and `/admin` in `App.tsx` (D8). Verify with tests: a Visitor sees the login page and never the inner page; `session_expired` leads to the login page with `timedOut`; the wrong role leads to the other page; a network error shows the general message
-- [ ] 7.2 Show the username and a short text on both placeholder pages. Verify with tests for both pages
-- [ ] 7.3 Add `LogoutButton` to both pages. Verify with tests: 200 and `not_logged_in` open the login page without `timedOut`; `session_expired` opens it with `timedOut`; a network error keeps the page and shows the general message
-- [ ] 7.4 Check both pages at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 7.1 Add `RequireSession` and use it for `/home` and `/admin` in `App.tsx` (D8). Verify with tests: a Visitor sees the login page and never the inner page; `session_expired` leads to the login page with `timedOut`; the wrong role leads to the other page; a network error shows the general message
+- [x] 7.2 Show the username and a short text on both placeholder pages. Verify with tests for both pages
+- [x] 7.3 Add `LogoutButton` to both pages. Verify with tests: 200 and `not_logged_in` open the login page without `timedOut`; `session_expired` opens it with `timedOut`; a network error keeps the page and shows the general message
+- [x] 7.4 Check both pages at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 8. "Too many attempts" on the finished pages (client track, after 5) [parallel with 6 and 7]
 
-- [ ] 8.1 Show "Too many attempts. Please try again in a minute." on `/register` for `too_many_attempts` and keep the form. Verify with a test
-- [ ] 8.2 Do the same on `/verify-email/resend`. Verify with a test
+- [x] 8.1 Show "Too many attempts. Please try again in a minute." on `/register` for `too_many_attempts` and keep the form. Verify with a test
+- [x] 8.2 Do the same on `/verify-email/resend`. Verify with a test
 
 ## 9. Check server and client together (both, after 1 to 8 and **after RA 6**)
 

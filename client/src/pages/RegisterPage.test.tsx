@@ -193,6 +193,24 @@ describe('registration form', () => {
     expect(field('Password')).toHaveValue(INPUT.password)
     expect(signUpButton()).toBeEnabled()
   })
+
+  it('shows a page message and keeps the form after too many attempts', async () => {
+    stubAnswer(429, { error: 'too_many_attempts' })
+    openRegisterPage()
+    await fillIn()
+
+    await userEvent.click(signUpButton())
+
+    const message = await screen.findByText(
+      'Too many attempts. Please try again in a minute.',
+    )
+    expect(message.closest('[aria-live="polite"]')).toBeInTheDocument()
+    expect(field('Username')).toHaveValue(INPUT.username)
+    expect(field('Email')).toHaveValue(INPUT.email)
+    expect(field('Password')).toHaveValue(INPUT.password)
+    expect(field('Confirm password')).toHaveValue(INPUT.passwordConfirmation)
+    expect(signUpButton()).toBeEnabled()
+  })
 })
 
 describe('after registering', () => {

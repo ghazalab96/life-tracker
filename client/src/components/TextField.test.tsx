@@ -22,6 +22,16 @@ describe('TextField', () => {
     expect(input).not.toHaveAttribute('aria-describedby')
   })
 
+  it('links the help text, also together with an error', () => {
+    const { rerender } = render(<TextField label="Email" help="Your own." />)
+    const input = screen.getByLabelText('Email')
+    expect(input).toHaveAccessibleDescription('Your own.')
+    expect(input).toBeValid()
+
+    rerender(<TextField label="Email" help="Your own." errors={['Too long.']} />)
+    expect(input).toHaveAccessibleDescription('Your own. Too long.')
+  })
+
   it('links every error text to its own input', () => {
     render(
       <>

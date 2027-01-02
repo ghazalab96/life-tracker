@@ -65,10 +65,10 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 6. Login page (client track, after 5) [parallel with 7 and 8]
 
-- [ ] 6.1 Replace the placeholder with the form of the `login` spec; keep both links. Verify with tests in a new `LoginPage.test.tsx`: empty fields show "This field is required." and nothing is sent; the button is disabled while the request runs
-- [ ] 6.2 Handle the answers of `POST /api/auth/login` with the texts of D8. Verify with one test per code: the right text; the link "Send a new link" only for `email_not_verified`; the name stays, the password is empty and has the focus; a User goes to `/home` and an Administrator to `/admin`
-- [ ] 6.3 Ask `GET /api/auth/session` when the page opens, and show the time-out message (D8). Verify with tests: a logged-in User and Administrator are led to their page; `session_expired` and the state `timedOut` show "Time out. Please log in again."; `not_logged_in` shows no message
-- [ ] 6.4 Check the page with each message at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 6.1 Replace the placeholder with the form of the `login` spec; keep both links. Verify with tests in a new `LoginPage.test.tsx`: empty fields show "This field is required." and nothing is sent; the button is disabled while the request runs
+- [x] 6.2 Handle the answers of `POST /api/auth/login` with the texts of D8. Verify with one test per code: the right text; the link "Send a new link" only for `email_not_verified`; the name stays, the password is empty and has the focus; a User goes to `/home` and an Administrator to `/admin`
+- [x] 6.3 Ask `GET /api/auth/session` when the page opens, and show the time-out message (D8). Verify with tests: a logged-in User and Administrator are led to their page; `session_expired` and the state `timedOut` show "Time out. Please log in again."; `not_logged_in` shows no message
+- [x] 6.4 Check the page with each message at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 7. Inner pages and "Log out" (client track, after 5) [parallel with 6 and 8]
 

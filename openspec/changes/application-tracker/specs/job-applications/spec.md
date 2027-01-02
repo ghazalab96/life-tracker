@@ -140,6 +140,10 @@ the same day to every member, in every time zone.
 - **WHEN** a request with the application date 30 February is sent directly to the server
 - **THEN** the server refuses it and saves nothing
 
+#### Scenario: Date or time only partly filled in
+- **WHEN** a person fills in only a part of a date or time, also an optional one, and saves
+- **THEN** the field shows "Enter a valid date." or "Enter a valid time." and nothing is saved
+
 ### Requirement: Separate fields (NFR-10)
 The system SHALL store every field of an application separately under a clear name.
 Job type and status SHALL be stored as one of their fixed values.

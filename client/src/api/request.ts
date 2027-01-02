@@ -19,8 +19,8 @@ export type RequestResult<T> =
   | { error: string }
 
 /**
- * The shared part of `getJson` and `postJson`. Never throws: every failure is
- * part of the result.
+ * The shared part of `getJson`, `postJson`, `putJson` and `deleteJson`. Never
+ * throws: every failure is part of the result.
  */
 export async function request<T>(
   url: string,
@@ -51,9 +51,9 @@ function hasFieldErrors(answer: unknown): answer is { errors: FieldErrors } {
   return isObject(answer) && isObject(answer.errors)
 }
 
-// Only these codes are part of the REST contract (register-account D9 and
-// login-and-sessions D6). Nest's own error answers also have an `error` text,
-// such as "Internal Server Error".
+// Only these codes are part of the REST contract (register-account D9,
+// login-and-sessions D6 and application-tracker D1). Nest's own error answers
+// also have an `error` text, such as "Internal Server Error".
 const SERVER_CODES = [
   'invalid_token',
   'email_not_sent',
@@ -63,6 +63,8 @@ const SERVER_CODES = [
   'too_many_attempts',
   'not_logged_in',
   'session_expired',
+  'not_found',
+  'no_permission',
 ]
 
 function errorCode(answer: unknown): string {

@@ -79,8 +79,8 @@ in this file.
 
 ## 4. Client base (Ali) [parallel with 1 and 2]
 
-- [ ] 4.1 Add `putJson` and `deleteJson`, and the codes `not_found` and `no_permission` to `request.ts` (D1, D7). Verify with unit tests for 200, 400, 403, 404 and a network error; the existing tests of `getJson` and `postJson` pass without changes
-- [ ] 4.2 Add `trackers/tracker.ts` with the type `Tracker` and `canEdit(role)`, and `applications/application.ts` with the types of D1 and the names of all job types and statuses. Verify with unit tests for all three roles and for every name of the spec
+- [x] 4.1 Add `putJson` and `deleteJson`, and the codes `not_found` and `no_permission` to `request.ts` (D1, D7). Verify with unit tests for 200, 400, 403, 404 and a network error; the existing tests of `getJson` and `postJson` pass without changes
+- [x] 4.2 Add `trackers/tracker.ts` with the type `Tracker` and `canEdit(role)`, and `applications/application.ts` with the types of D1 and the names of all job types and statuses. Verify with unit tests for all three roles and for every name of the spec
 
 ## 5. Application classes and tables (Ali, after 1) [parallel with 2, 3, 4, 8 to 11]
 

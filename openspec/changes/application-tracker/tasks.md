@@ -129,14 +129,14 @@ in this file.
 
 ## 12. Check server and client together (both, after 1 to 11)
 
-- [ ] 12.1 With everything running, go through UC3 flow 3b and the main flow of UC2 by hand: an empty name, "New tracker", open it, add an application with all data, open the details, change the status up to Accepted. Verify that each step shows the text of the spec, and record the results in the pull request
-- [ ] 12.2 Go through 4a, 4b, 7a and 7c: empty fields; Wishlist without a date and then Applied; edit; delete with "Cancel" and with "Delete". Verify the texts, the progress and the history
-- [ ] 12.3 Change one application from Offer back to Applied and then to Rejected, and add one directly as Rejected. Verify that both show 25 %
-- [ ] 12.4 Add a second User to a tracker in the table `membership`, first as `VIEWER`, then as `EDITOR`, and then delete the row. Verify that the Viewer has no buttons, the Editor can change data, and after the deletion the page shows "We could not find this page."
-- [ ] 12.5 As this second User, send a change directly to the server as a Viewer and a read as no member. Verify `403` and `404`, and that nothing changed
-- [ ] 12.6 Add 500 applications with SQL. Verify that the list is shown within 2 seconds and saving is confirmed within 2 seconds
+- [x] 12.1 With everything running, go through UC3 flow 3b and the main flow of UC2 by hand: an empty name, "New tracker", open it, add an application with all data, open the details, change the status up to Accepted. Verify that each step shows the text of the spec, and record the results in the pull request
+- [x] 12.2 Go through 4a, 4b, 7a and 7c: empty fields; Wishlist without a date and then Applied; edit; delete with "Cancel" and with "Delete". Verify the texts, the progress and the history
+- [x] 12.3 Change one application from Offer back to Applied and then to Rejected, and add one directly as Rejected. Verify that both show 25 %
+- [x] 12.4 Add a second User to a tracker in the table `membership`, first as `VIEWER`, then as `EDITOR`, and then delete the row. Verify that the Viewer has no buttons, the Editor can change data, and after the deletion the page shows "We could not find this page."
+- [x] 12.5 As this second User, send a change directly to the server as a Viewer and a read as no member. Verify `403` and `404`, and that nothing changed
+- [x] 12.6 Add 500 applications with SQL. Verify that the list is shown within 2 seconds and saving is confirmed within 2 seconds
 - [ ] 12.7 Go through the main flow once in Chrome, Firefox, Safari and Edge, one of them at 360 px width. Verify that the date fields work in each
-- [ ] 12.8 Run `openspec validate application-tracker --strict`. Verify that it reports the change as valid
+- [x] 12.8 Run `openspec validate application-tracker --strict`. Verify that it reports the change as valid
 
 ## Workflow follow-up
 

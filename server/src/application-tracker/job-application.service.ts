@@ -1,8 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 import type { ApplicationTracker } from './application-tracker.entity';
 import { JobApplication } from './job-application.entity';
-import type { NewApplication } from './job-application.schema';
+import {
+  applicationDataSchema,
+  type NewApplication,
+  statusChangeSchema,
+} from './job-application.schema';
+import { parseInput } from './parse-input';
 import { StatusChange } from './status-change.entity';
 
 /**
@@ -67,20 +72,100 @@ export class JobApplicationService {
   }
 
   /** The application with its history. Answers 404 if this tracker has none. */
-  async getApplication(
+  getApplication(
     tracker: ApplicationTracker,
     id: number,
   ): Promise<JobApplication> {
-    const application = await this.dataSource
+    return this.findApplication(this.dataSource.manager, tracker, id);
+  }
+
+  /**
+   * Replaces all data except the status. Checks the body here, because the
+   * status of the application decides if it needs a date.
+   */
+  editApplication(
+    tracker: ApplicationTracker,
+    id: number,
+    body: unknown,
+  ): Promise<JobApplication> {
+    return this.changeApplication(tracker, id, (application) => {
+      const schema = applicationDataSchema(application.status);
+      Object.assign(application, parseInput(schema, body));
+    });
+  }
+
+  /**
+   * Changes the status and adds it to the history. Checks the body here,
+   * because it needs a date only if the application has none.
+   */
+  changeStatus(
+    tracker: ApplicationTracker,
+    id: number,
+    body: unknown,
+  ): Promise<JobApplication> {
+    return this.changeApplication(tracker, id, (application) => {
+      const schema = statusChangeSchema(application.applicationDate !== null);
+      const { status, applicationDate } = parseInput(schema, body);
+      application.changeStatus(status);
+      if (applicationDate !== undefined) {
+        application.applicationDate = applicationDate;
+      }
+    });
+  }
+
+  /** Deletes the application for good. The database deletes its history too. */
+  async deleteApplication(
+    tracker: ApplicationTracker,
+    id: number,
+  ): Promise<void> {
+    const { affected } = await this.dataSource
       .getRepository(JobApplication)
-      .findOne({
+      .delete({ id, trackerId: tracker.id });
+    if (!affected) {
+      throw notFound();
+    }
+  }
+
+  /**
+   * Loads the application, changes it and saves it. Other changes of the same
+   * application wait until this one ends. If `change` throws, nothing is saved.
+   */
+  private changeApplication(
+    tracker: ApplicationTracker,
+    id: number,
+    change: (application: JobApplication) => void,
+  ): Promise<JobApplication> {
+    return this.dataSource.transaction(async (manager) => {
+      // Locked without the history, because PostgreSQL cannot lock an outer
+      // join. Everything is read after that, so it is up to date.
+      await manager.findOne(JobApplication, {
+        select: { id: true },
         where: { id, trackerId: tracker.id },
-        relations: { statusHistory: true },
-        order: { statusHistory: { id: 'ASC' } },
+        lock: { mode: 'pessimistic_write' },
       });
+      const application = await this.findApplication(manager, tracker, id);
+      change(application);
+      return manager.save(application);
+    });
+  }
+
+  private async findApplication(
+    manager: EntityManager,
+    tracker: ApplicationTracker,
+    id: number,
+  ): Promise<JobApplication> {
+    const application = await manager.findOne(JobApplication, {
+      where: { id, trackerId: tracker.id },
+      relations: { statusHistory: true },
+      order: { statusHistory: { id: 'ASC' } },
+    });
     if (!application) {
-      throw new NotFoundException({ error: 'not_found' });
+      throw notFound();
     }
     return application;
   }
+}
+
+function notFound(): NotFoundException {
+  return new NotFoundException({ error: 'not_found' });
 }

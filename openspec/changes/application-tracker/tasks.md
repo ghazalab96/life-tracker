@@ -97,10 +97,10 @@ in this file.
 
 ## 7. Edit, status and delete endpoints (Ghazal, after 6) [parallel with 3, 8 to 11]
 
-- [ ] 7.1 Add `PUT /applications/:applicationId`. Verify with e2e tests: all data is replaced; the status and the history stay, also when the body has a `status`; the date rule of D6 for each status; a refused request changes nothing
-- [ ] 7.2 Add `PUT /applications/:applicationId/status`. Verify with e2e tests: a change from every status to every other one; the date is required, saved or ignored as in D1; a refused request changes neither status, date nor history; the same status adds no entry; two changes at once give two entries, and the last one is the current status
-- [ ] 7.3 Add `deleteApplication` and `DELETE /applications/:applicationId`. Verify with e2e tests: the application and its history are gone and others stay; deleting, editing and changing the status of a deleted application give `not_found`
-- [ ] 7.4 Add these three endpoints to the table in `test/tracker-access.e2e-spec.ts`. Verify that only Owner and Editor can use them, and that after every refused request the application is unchanged
+- [x] 7.1 Add `PUT /applications/:applicationId`. Verify with e2e tests: all data is replaced; the status and the history stay, also when the body has a `status`; the date rule of D6 for each status; a refused request changes nothing
+- [x] 7.2 Add `PUT /applications/:applicationId/status`. Verify with e2e tests: a change from every status to every other one; the date is required, saved or ignored as in D1; a refused request changes neither status, date nor history; the same status adds no entry; two changes at once give two entries, and the last one is the current status
+- [x] 7.3 Add `deleteApplication` and `DELETE /applications/:applicationId`. Verify with e2e tests: the application and its history are gone and others stay; deleting, editing and changing the status of a deleted application give `not_found`
+- [x] 7.4 Add these three endpoints to the table in `test/tracker-access.e2e-spec.ts`. Verify that only Owner and Editor can use them, and that after every refused request the application is unchanged
 
 ## 8. List page (Ali, after 4 **and after LS 7**) [parallel with 1, 2, 3, 5, 6, 7]
 

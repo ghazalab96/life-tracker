@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
   Post,
+  Put,
 } from '@nestjs/common';
 import { TrackerType } from '../account/account.enums';
 import { CurrentTracker } from '../tracker-core/current-tracker.decorator';
@@ -58,6 +60,48 @@ export class JobApplicationController {
         requireId(applicationId),
       ),
     );
+  }
+
+  @Put(':applicationId')
+  async editApplication(
+    @CurrentTracker() tracker: ApplicationTracker,
+    @Param('applicationId') applicationId: string,
+    @Body() body: unknown,
+  ): Promise<ApplicationInfo> {
+    return toApplicationInfo(
+      await this.jobApplicationService.editApplication(
+        tracker,
+        requireId(applicationId),
+        body,
+      ),
+    );
+  }
+
+  @Put(':applicationId/status')
+  async changeStatus(
+    @CurrentTracker() tracker: ApplicationTracker,
+    @Param('applicationId') applicationId: string,
+    @Body() body: unknown,
+  ): Promise<ApplicationInfo> {
+    return toApplicationInfo(
+      await this.jobApplicationService.changeStatus(
+        tracker,
+        requireId(applicationId),
+        body,
+      ),
+    );
+  }
+
+  @Delete(':applicationId')
+  async deleteApplication(
+    @CurrentTracker() tracker: ApplicationTracker,
+    @Param('applicationId') applicationId: string,
+  ): Promise<Record<string, never>> {
+    await this.jobApplicationService.deleteApplication(
+      tracker,
+      requireId(applicationId),
+    );
+    return {};
   }
 }
 

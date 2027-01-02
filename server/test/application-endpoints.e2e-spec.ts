@@ -335,19 +335,8 @@ describe('Application endpoints (e2e)', () => {
   describe('GET /applications/:applicationId', () => {
     it('answers all data with the history, newest first', async () => {
       const { id } = await add({ ...ALL_DATA, status: 'WISHLIST' });
-      const applications = dataSource.getRepository(JobApplication);
-      for (const status of [
-        ApplicationStatus.APPLIED,
-        ApplicationStatus.REJECTED,
-      ]) {
-        const application = await applications.findOneOrFail({
-          where: { id },
-          relations: { statusHistory: true },
-          order: { statusHistory: { id: 'ASC' } },
-        });
-        application.changeStatus(status);
-        await applications.save(application);
-      }
+      await send('put', `/${id}/status`, { status: 'APPLIED' });
+      await send('put', `/${id}/status`, { status: 'REJECTED' });
 
       const response = await send('get', `/${id}`);
 
@@ -385,6 +374,424 @@ describe('Application endpoints (e2e)', () => {
 
         expect(response.status).toBe(404);
         expect(response.body).toEqual(NOT_FOUND);
+      },
+    );
+  });
+
+  /** What is stored about all applications, to see that nothing changed. */
+  async function storedData(): Promise<unknown> {
+    return {
+      applications: await dataSource.query(
+        'SELECT * FROM job_application ORDER BY id',
+      ),
+      changes: await dataSource.query(
+        'SELECT * FROM status_change ORDER BY id',
+      ),
+    };
+  }
+
+  /**
+   * Holds the row of the application until both requests wait for it, so they
+   * really run at the same time. The first one is the first to continue.
+   */
+  async function sendAtOnce(
+    id: number,
+    first: [path: string, body: object],
+    second: [path: string, body: object],
+  ) {
+    const runner = dataSource.createQueryRunner();
+    try {
+      await runner.startTransaction();
+      await runner.query(
+        'SELECT 1 FROM job_application WHERE id = $1 FOR UPDATE',
+        [id],
+      );
+      const one = send('put', first[0], first[1]);
+      await waitForBlockedQueries(1);
+      const two = send('put', second[0], second[1]);
+      await waitForBlockedQueries(2);
+      await runner.commitTransaction();
+      return await Promise.all([one, two]);
+    } finally {
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
+      await runner.release();
+    }
+  }
+
+  async function waitForBlockedQueries(count: number): Promise<void> {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const [{ blocked }] = await dataSource.query<{ blocked: number }[]>(
+        `SELECT count(*)::int AS blocked FROM pg_stat_activity
+         WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+      );
+      if (blocked >= count) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    throw new Error(`Expected ${count} requests to wait for the application`);
+  }
+
+  const NEEDS_DATE = ['APPLIED', 'INTERVIEW', 'OFFER', 'ACCEPTED'];
+  const NEEDS_NO_DATE = ['WISHLIST', 'REJECTED', 'WITHDRAWN'];
+
+  describe('PUT /applications/:applicationId', () => {
+    it('replaces all data and keeps the status and the history', async () => {
+      const other = await add({ company: 'Other' });
+      const before = await add({ ...ALL_DATA, status: 'OFFER' });
+      const data = {
+        company: 'Redwood',
+        position: 'Tester',
+        jobType: 'FULL_TIME',
+        applicationDate: '2026-11-30',
+        interviewDates: [{ date: '2027-01-05', time: '09:30' }],
+        deadline: '2027-01-31',
+        link: 'http://redwood.example',
+        location: 'Hamburg',
+        contactPerson: 'Mr Lind',
+        salary: '3,000 €',
+        documents: 'CV v4',
+      };
+
+      const response = await send('put', `/${before.id}`, {
+        ...data,
+        status: 'REJECTED',
+        id: 99,
+        trackerId: 99,
+        statusHistory: [],
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        ...data,
+        id: before.id,
+        status: 'OFFER',
+        progress: 75,
+        statusHistory: before.statusHistory,
+      });
+      expect((await send('get', `/${before.id}`)).body).toEqual(response.body);
+      expect((await send('get', `/${other.id}`)).body).toEqual(other);
+    });
+
+    it('empties every field that is missing', async () => {
+      const before = await add(ALL_DATA);
+
+      const response = await send('put', `/${before.id}`, REQUIRED_DATA);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        ...before,
+        ...REQUIRED_DATA,
+        ...NO_OPTIONAL_DATA,
+      });
+      expect((await send('get', `/${before.id}`)).body).toEqual(response.body);
+    });
+
+    it.each(NEEDS_DATE)('needs a date with the status %s', async (status) => {
+      const { id } = await add({ status });
+      const before = await storedData();
+
+      const response = await send('put', `/${id}`, {
+        ...REQUIRED_DATA,
+        company: 'Changed',
+        applicationDate: null,
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ errors: { applicationDate: REQUIRED } });
+      await expect(storedData()).resolves.toEqual(before);
+    });
+
+    it.each(NEEDS_NO_DATE)(
+      'needs no date with the status %s',
+      async (status) => {
+        const { id } = await add({ status });
+
+        const response = await send('put', `/${id}`, {
+          ...REQUIRED_DATA,
+          applicationDate: null,
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({ status, applicationDate: null });
+      },
+    );
+
+    it('refuses wrong input and changes nothing', async () => {
+      const { id } = await add(ALL_DATA);
+      const before = await storedData();
+
+      const response = await send('put', `/${id}`, {
+        ...ALL_DATA,
+        location: 'Hamburg',
+        company: '',
+        deadline: '2026-02-30',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        errors: { company: REQUIRED, deadline: ['Enter a valid date.'] },
+      });
+      await expect(storedData()).resolves.toEqual(before);
+    });
+
+    it('uses the new status when it changes at the same time', async () => {
+      const { id } = await add({ status: 'WISHLIST' });
+
+      const [change, edit] = await sendAtOnce(
+        id,
+        [`/${id}/status`, { status: 'APPLIED' }],
+        [`/${id}`, { ...REQUIRED_DATA, applicationDate: null }],
+      );
+
+      expect(change.status).toBe(200);
+      expect(edit.status).toBe(400);
+      expect(edit.body).toEqual({ errors: { applicationDate: REQUIRED } });
+      expect((await send('get', `/${id}`)).body).toEqual(change.body);
+    });
+  });
+
+  describe('PUT /applications/:applicationId/status', () => {
+    const all = Object.values(ApplicationStatus);
+    const pairs = all.flatMap((from) =>
+      all.filter((to) => to !== from).map((to) => [from, to] as const),
+    );
+
+    it.each(pairs)('changes %s to %s', async (from, to) => {
+      const before = await add({ ...ALL_DATA, status: from });
+
+      const response = await send('put', `/${before.id}/status`, {
+        status: to,
+      });
+
+      expect(response.status).toBe(200);
+      const after = response.body as ApplicationInfo;
+      expect(after).toEqual({
+        ...before,
+        status: to,
+        progress: after.progress,
+        statusHistory: [
+          { status: to, changedAt: expect.stringMatching(ISO_TIME) },
+          ...before.statusHistory,
+        ],
+      });
+      expect((await send('get', `/${before.id}`)).body).toEqual(after);
+    });
+
+    it('keeps the last step as progress of Rejected', async () => {
+      const { id } = await add({ status: 'OFFER' });
+
+      const progress: number[] = [];
+      for (const status of ['WITHDRAWN', 'APPLIED', 'REJECTED']) {
+        const response = await send('put', `/${id}/status`, { status });
+        progress.push((response.body as ApplicationInfo).progress);
+      }
+
+      expect(progress).toEqual([75, 25, 25]);
+    });
+
+    describe('of an application without a date', () => {
+      let id: number;
+
+      beforeEach(async () => {
+        ({ id } = await add({ status: 'WISHLIST', applicationDate: null }));
+      });
+
+      it.each(NEEDS_DATE)('saves the date together with %s', async (status) => {
+        const response = await send('put', `/${id}/status`, {
+          status,
+          applicationDate: '2026-12-24',
+        });
+
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+          status,
+          applicationDate: '2026-12-24',
+        });
+        expect((await send('get', `/${id}`)).body).toEqual(response.body);
+      });
+
+      it.each(NEEDS_DATE)('refuses %s without a date', async (status) => {
+        const before = await storedData();
+
+        const response = await send('put', `/${id}/status`, { status });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({
+          errors: { applicationDate: REQUIRED },
+        });
+        await expect(storedData()).resolves.toEqual(before);
+      });
+
+      it('refuses a date that does not exist', async () => {
+        const before = await storedData();
+
+        const response = await send('put', `/${id}/status`, {
+          status: 'APPLIED',
+          applicationDate: '2026-02-30',
+        });
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({
+          errors: { applicationDate: ['Enter a valid date.'] },
+        });
+        await expect(storedData()).resolves.toEqual(before);
+      });
+
+      it.each(['REJECTED', 'WITHDRAWN'])(
+        'ignores the date for %s',
+        async (status) => {
+          const response = await send('put', `/${id}/status`, {
+            status,
+            applicationDate: '2026-12-24',
+          });
+
+          expect(response.status).toBe(200);
+          expect(response.body).toMatchObject({
+            status,
+            applicationDate: null,
+          });
+        },
+      );
+    });
+
+    it('ignores the date if the application already has one', async () => {
+      const { id } = await add({ status: 'WISHLIST' });
+
+      const response = await send('put', `/${id}/status`, {
+        status: 'APPLIED',
+        applicationDate: 'not a date',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({
+        status: 'APPLIED',
+        applicationDate: REQUIRED_DATA.applicationDate,
+      });
+    });
+
+    it.each([
+      ['a missing status', {}, REQUIRED],
+      [
+        'an unknown status',
+        { status: 'GHOSTED' },
+        ['Choose a value from the list.'],
+      ],
+    ])('refuses %s and changes nothing', async (_, body, errors) => {
+      const { id } = await add();
+      const before = await storedData();
+
+      const response = await send('put', `/${id}/status`, body);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ errors: { status: errors } });
+      await expect(storedData()).resolves.toEqual(before);
+    });
+
+    it('adds no entry for the same status', async () => {
+      const before = await add();
+
+      const response = await send('put', `/${before.id}/status`, {
+        status: 'APPLIED',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(before);
+      expect((await send('get', `/${before.id}`)).body).toEqual(before);
+    });
+
+    it('saves two changes at once one after the other', async () => {
+      const { id } = await add();
+
+      const [first, second] = await sendAtOnce(
+        id,
+        [`/${id}/status`, { status: 'INTERVIEW' }],
+        [`/${id}/status`, { status: 'OFFER' }],
+      );
+
+      expect([first.status, second.status]).toEqual([200, 200]);
+      const { body } = await send('get', `/${id}`);
+      const application = body as ApplicationInfo;
+      expect(statuses(application)).toEqual(['OFFER', 'INTERVIEW', 'APPLIED']);
+      expect(application.status).toBe('OFFER');
+      // The second change already saw the first one.
+      expect(second.body).toEqual(application);
+    });
+
+    it('adds one entry if the same change is sent twice at once', async () => {
+      const { id } = await add();
+      const change: [string, object] = [`/${id}/status`, { status: 'OFFER' }];
+
+      const [first, second] = await sendAtOnce(id, change, change);
+
+      expect([first.status, second.status]).toEqual([200, 200]);
+      const { body } = await send('get', `/${id}`);
+      expect(statuses(body as ApplicationInfo)).toEqual(['OFFER', 'APPLIED']);
+    });
+  });
+
+  describe('DELETE /applications/:applicationId', () => {
+    it('deletes the application with its history and no other', async () => {
+      const left = await add({ company: 'Left' });
+      const { id } = await add();
+      await send('put', `/${id}/status`, { status: 'INTERVIEW' });
+
+      const response = await send('delete', `/${id}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({});
+      await expect(
+        dataSource.query('SELECT id FROM job_application'),
+      ).resolves.toEqual([{ id: left.id }]);
+      await expect(
+        dataSource.query('SELECT application_id FROM status_change'),
+      ).resolves.toEqual([{ application_id: left.id }]);
+    });
+  });
+
+  describe('Changes of an application that is not there', () => {
+    const changes: [Method, string, object | undefined][] = [
+      ['put', '', REQUIRED_DATA],
+      // Not found is reported before wrong input.
+      ['put', '', {}],
+      ['put', '/status', { status: 'OFFER' }],
+      ['put', '/status', {}],
+      ['delete', '', undefined],
+    ];
+
+    it.each(changes)(
+      '%s %s with %j does not find a deleted one',
+      async (method, path, body) => {
+        const { id } = await add();
+        await send('delete', `/${id}`);
+
+        const response = await send(method, `/${id}${path}`, body);
+
+        expect(response.status).toBe(404);
+        expect(response.body).toEqual(NOT_FOUND);
+        await expect(storedData()).resolves.toEqual({
+          applications: [],
+          changes: [],
+        });
+      },
+    );
+
+    it.each(changes)(
+      '%s %s with %j does not find one of another tracker or a wrong id',
+      async (method, path, body) => {
+        const other = await createTracker(app, anna);
+        const { id } = await add({}, other);
+        const before = await storedData();
+
+        for (const wrongId of [id, 999, 'abc', '2147483648']) {
+          const response = await send(method, `/${wrongId}${path}`, body);
+
+          expect(response.status).toBe(404);
+          expect(response.body).toEqual(NOT_FOUND);
+        }
+        await expect(storedData()).resolves.toEqual(before);
       },
     );
   });

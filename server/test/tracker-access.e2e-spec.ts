@@ -40,6 +40,19 @@ const ENDPOINTS: {
   { method: 'get', path: '/applications', success: 200 },
   { method: 'post', path: '/applications', body: APPLICATION, success: 201 },
   { method: 'get', path: '/applications/1', success: 200 },
+  {
+    method: 'put',
+    path: '/applications/1',
+    body: { ...APPLICATION, company: 'Changed' },
+    success: 200,
+  },
+  {
+    method: 'put',
+    path: '/applications/1/status',
+    body: { status: 'INTERVIEW' },
+    success: 200,
+  },
+  { method: 'delete', path: '/applications/1', success: 200 },
 ];
 const CHANGES = ENDPOINTS.filter(({ method }) => method !== 'get');
 

@@ -68,6 +68,8 @@ describe('verification page', () => {
     await screen.findByText(VERIFIED)
     expect(link('Send a new link')).not.toBeInTheDocument()
 
+    // The login page asks who is logged in as soon as it opens.
+    stubAnswer(401, { error: 'not_logged_in' })
     await userEvent.click(link('Go to the login page')!)
 
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()

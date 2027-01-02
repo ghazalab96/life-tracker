@@ -78,9 +78,9 @@ group or groups named.
 
 ## 9. End-to-end check with Mailpit (both, after 6, 7 and 8)
 
-- [ ] 9.1 With compose, server and client running, go through the main flow by hand: login page → "Sign up" → register → email in Mailpit → open the link → email verified → login page. Verify that `email_verified` is `true` in the database, and record the steps in the pull request
-- [ ] 9.2 Go through alternative flows 5a, 5b (stop Mailpit) and 7a (open the same link twice, then "Send a new link"). Verify that each shows the spec's message, and record the results in the pull request
-- [ ] 9.3 Run `openspec validate register-account --strict`. Verify that it reports the change as valid
+- [x] 9.1 With compose, server and client running, go through the main flow by hand: login page → "Sign up" → register → email in Mailpit → open the link → email verified → login page. Verify that `email_verified` is `true` in the database, and record the steps in the pull request
+- [x] 9.2 Go through alternative flows 5a, 5b (stop Mailpit) and 7a (open the same link twice, then "Send a new link"). Verify that each shows the spec's message, and record the results in the pull request
+- [x] 9.3 Run `openspec validate register-account --strict`. Verify that it reports the change as valid
 
 ## Workflow follow-up
 

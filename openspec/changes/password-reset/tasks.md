@@ -59,9 +59,9 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 5. Routes and "Forgot password" (client track, after 3 and 4, **and after LS 6 and LS 7**)
 
-- [ ] 5.1 Add the routes `/forgot-password` and `/reset-password` to `App.tsx`, open to everybody. Verify with route tests in `App.test.tsx`, also that a person who is not logged in sees both pages
-- [ ] 5.2 Add the link "Forgot password" to `LoginPage.tsx`. Verify with tests: the link opens the request form; the existing login tests still pass
-- [ ] 5.3 Check the login page and both new pages with every message at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 5.1 Add the routes `/forgot-password` and `/reset-password` to `App.tsx`, open to everybody. Verify with route tests in `App.test.tsx`, also that a person who is not logged in sees both pages
+- [x] 5.2 Add the link "Forgot password" to `LoginPage.tsx`. Verify with tests: the link opens the request form; the existing login tests still pass
+- [x] 5.3 Check the login page and both new pages with every message at 360 px width. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 6. Check server and client together (both, after 1 to 5)
 

@@ -22,8 +22,8 @@ function LoginStub() {
   )
 }
 
-// The page has its own small `<Routes>` here, because `App` gets the route in
-// a later group (design D7). In Strict Mode, like main.tsx, because it runs
+// The page has its own small `<Routes>` here (design D7). The route in `App` is
+// tested in `App.test.tsx`. In Strict Mode, like main.tsx, because it runs
 // every effect twice.
 function openPage(path = '/reset-password?token=abc-123_X') {
   render(

@@ -36,6 +36,14 @@ export const STATUS_NAMES: Record<ApplicationStatus, string> = {
   WITHDRAWN: 'Withdrawn',
 }
 
+/**
+ * Whether an application with this status must have an application date once it
+ * is saved. A wished job can be rejected or withdrawn without being applied for.
+ */
+export function needsApplicationDate(status: ApplicationStatus): boolean {
+  return ['APPLIED', 'INTERVIEW', 'OFFER', 'ACCEPTED'].includes(status)
+}
+
 /** One application in the list of a tracker. */
 export type ApplicationSummary = {
   id: number

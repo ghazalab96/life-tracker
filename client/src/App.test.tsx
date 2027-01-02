@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 
-// The verification page sends a request as soon as it opens.
+// Some pages send a request as soon as they open. The inner pages need an
+// answer, so their routes are tested in `session/RequireSession.test.tsx`.
 beforeEach(() => {
   vi.stubGlobal('fetch', () => new Promise(() => {}))
 })
@@ -30,8 +31,6 @@ describe('routes', () => {
     ['/register/done', 'Sign up'],
     ['/verify-email?token=abc', 'Verify your email'],
     ['/verify-email/resend', 'Send a new link'],
-    ['/home', 'Home'],
-    ['/admin', 'Administrator area'],
     ['/no-such-page', 'Page not found'],
     ['/register/no-such-page', 'Page not found'],
   ])('%s shows "%s"', (path, heading) => {

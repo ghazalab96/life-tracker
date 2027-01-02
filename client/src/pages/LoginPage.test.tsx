@@ -23,18 +23,28 @@ const noAnswerYet: Answer = () => new Promise(() => {})
 const notLoggedIn = answer(401, { error: 'not_logged_in' })
 const expired = answer(401, { error: 'session_expired' })
 
-/** Stubs both endpoints of the page and returns the stub of the login. */
+/**
+ * Stubs both endpoints of the page and returns the stub of the login. After a
+ * successful login the session belongs to that person, as on the server.
+ */
 function stubServer({
   session = notLoggedIn,
   login = noAnswerYet,
 }: { session?: Answer; login?: Answer } = {}) {
-  const loginStub = vi.fn<typeof fetch>(login)
+  let currentSession = session
+  const loginStub = vi.fn<typeof fetch>(async () => {
+    const response = await login()
+    if (response.ok) {
+      currentSession = answer(200, await response.clone().json())
+    }
+    return response
+  })
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (url, init) => {
       switch (`${init?.method} ${url}`) {
         case 'GET /api/auth/session':
-          return session()
+          return currentSession()
         case 'POST /api/auth/login':
           return loginStub(url, init)
         default:

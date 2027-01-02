@@ -101,6 +101,20 @@ describe('"Send a new link" form', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows a message and keeps the email after too many attempts', async () => {
+    stubAnswer(429, { error: 'too_many_attempts' })
+    openPage()
+
+    await send('anna@example.com')
+
+    const message = await screen.findByText(
+      'Too many attempts. Please try again in a minute.',
+    )
+    expect(message.closest('[aria-live="polite"]')).toBeInTheDocument()
+    expect(emailField()).toHaveValue('anna@example.com')
+    expect(sendButton()).toBeEnabled()
+  })
+
   it('blocks a second submit while the request runs', async () => {
     let answer!: (response: Response) => void
     const fetchStub = stubFetch(

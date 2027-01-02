@@ -48,8 +48,8 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 3. Request form (client track) [parallel with 1, 2 and 4]
 
-- [ ] 3.1 Build `ForgotPasswordPage` with the texts of D7, as a new file without a route. Verify with tests in a new `ForgotPasswordPage.test.tsx`: an empty field shows "This field is required." and nothing is sent; the email is sent to `/api/auth/password-reset-email`; the button is disabled while the request runs
-- [ ] 3.2 Handle the answers of D1. Verify with tests: the message after 202; "Too many attempts. Please try again in a minute." after 429, and the field keeps its text; a field error next to the field; the general message for a network error
+- [x] 3.1 Build `ForgotPasswordPage` with the texts of D7, as a new file without a route. Verify with tests in a new `ForgotPasswordPage.test.tsx`: an empty field shows "This field is required." and nothing is sent; the email is sent to `/api/auth/password-reset-email`; the button is disabled while the request runs
+- [x] 3.2 Handle the answers of D1. Verify with tests: the message after 202; "Too many attempts. Please try again in a minute." after 429, and the field keeps its text; a field error next to the field; the general message for a network error
 
 ## 4. Page for the new password (client track) [parallel with 1, 2 and 3]
 

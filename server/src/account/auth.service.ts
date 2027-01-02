@@ -14,6 +14,7 @@ import { TokenType } from './account.enums';
 import { RegistrationRefusedError } from './registration-refused.error';
 import {
   EMAIL_IN_USE,
+  emailSchema,
   passwordSchema,
   type RegistrationErrors,
   USERNAME_IN_USE,
@@ -68,6 +69,79 @@ export class AuthService {
     return { user, emailSent };
   }
 
+  /**
+   * Marks the email of the token's account as verified. Returns `false` and
+   * changes nothing if the token is unknown, used, expired or no
+   * `VERIFICATION` token.
+   */
+  verifyEmail(token: string): Promise<boolean> {
+    return this.dataSource.transaction(async (manager) => {
+      const found = await manager.findOneBy(Token, {
+        value: hashToken(token),
+        type: TokenType.VERIFICATION,
+      });
+      if (!found?.isValid()) {
+        return false;
+      }
+
+      // Locks the account before the token, in the same order as
+      // replaceVerificationToken, so the two cannot block each other.
+      const user = await lockUnverifiedUser(manager, { id: found.accountId });
+      if (!user) {
+        return false;
+      }
+      // The token may have been used or replaced since it was read.
+      const { affected } = await manager.update(
+        Token,
+        { id: found.id, used: false },
+        { used: true },
+      );
+      if (!affected) {
+        return false;
+      }
+      await manager.update(User, { id: user.id }, { emailVerified: true });
+      return true;
+    });
+  }
+
+  /**
+   * Sends a new link to the unverified User with this email and makes the
+   * older links invalid. Returns `false` only if the email could not be sent.
+   * If there is no such User, it does nothing and returns `true`, so the
+   * answer does not reveal accounts.
+   */
+  async requestVerificationEmail(email: string): Promise<boolean> {
+    const checked = emailSchema.safeParse(email);
+    if (!checked.success) {
+      // No account can have an invalid address.
+      return true;
+    }
+
+    const replaced = await this.replaceVerificationToken(checked.data);
+    // After the commit, as in `register`.
+    return replaced
+      ? this.sendVerificationEmail(replaced.user, replaced.token)
+      : true;
+  }
+
+  private replaceVerificationToken(
+    email: string,
+  ): Promise<{ user: User; token: string } | undefined> {
+    return this.dataSource.transaction(async (manager) => {
+      // With the lock, two requests at once still leave only one valid link.
+      const user = await lockUnverifiedUser(manager, { email });
+      if (!user) {
+        return undefined;
+      }
+      await manager.update(
+        Token,
+        { accountId: user.id, type: TokenType.VERIFICATION, used: false },
+        { used: true },
+      );
+      return { user, token: await createVerificationToken(manager, user) };
+    });
+  }
+
   /** Returns the token for the email link. */
   private async saveWithVerificationToken(user: User): Promise<string> {
     try {
@@ -99,6 +173,17 @@ you can ignore this email.
       body,
     );
   }
+}
+
+/** Other transactions wait for this User until this one ends. */
+function lockUnverifiedUser(
+  manager: EntityManager,
+  by: { id: number } | { email: string },
+): Promise<User | null> {
+  return manager.findOne(User, {
+    where: { ...by, emailVerified: false },
+    lock: { mode: 'pessimistic_write' },
+  });
 }
 
 /** Stores only the hash; the returned token must appear only in the email. */

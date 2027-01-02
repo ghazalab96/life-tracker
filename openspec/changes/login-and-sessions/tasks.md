@@ -59,9 +59,9 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 5. Client base (client track) [parallel with 1, 2, 3 and 4]
 
-- [ ] 5.1 Move the shared code of `postJson` to `api/request.ts`, add `getJson`, and add the codes of D6. Verify with unit tests for 200, 400, 401, 403, 429 and a network error; the existing `postJson` tests pass without changes
-- [ ] 5.2 Add `session/session.ts` with `SessionInfo`, `homePath(role)` and `toLogin(error)` (D8). Verify with unit tests for both roles and for `not_logged_in`, `session_expired` and another code
-- [ ] 5.3 Add the routes `/home` and `/admin` with `HomePage` ("Home") and `AdminPage` ("Administrator area"), for now only with a heading. Verify with route tests in `App.test.tsx`
+- [x] 5.1 Move the shared code of `postJson` to `api/request.ts`, add `getJson`, and add the codes of D6. Verify with unit tests for 200, 400, 401, 403, 429 and a network error; the existing `postJson` tests pass without changes
+- [x] 5.2 Add `session/session.ts` with `SessionInfo`, `homePath(role)` and `toLogin(error)` (D8). Verify with unit tests for both roles and for `not_logged_in`, `session_expired` and another code
+- [x] 5.3 Add the routes `/home` and `/admin` with `HomePage` ("Home") and `AdminPage` ("Administrator area"), for now only with a heading. Verify with route tests in `App.test.tsx`
 
 ## 6. Login page (client track, after 5) [parallel with 7 and 8]
 

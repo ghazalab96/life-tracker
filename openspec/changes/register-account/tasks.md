@@ -72,9 +72,9 @@ group or groups named.
 
 ## 8. Verification pages in the client (track B, after 4) [parallel with 7]
 
-- [ ] 8.1 Build `/verify-email`: read `token`, post it once (also under React Strict Mode), show a busy state, then either "Your email is verified. You can now log in." with a link to the login page, or "This link has expired or was already used." with "Send a new link". A missing token shows the error. Verify with tests for 200, 400 and a missing token, and that only one request is sent
-- [ ] 8.2 Build `/verify-email/resend` with an email field: on 202 show "If an unverified account uses this email, we sent a new link to it."; on 503 show "We could not send the verification email. Please try again later." Verify with tests for both answers and the required-field check
-- [ ] 8.3 Check both pages at 360 px width in the browser's device mode. Verify that there is no horizontal scrolling and record the check in the pull request
+- [x] 8.1 Build `/verify-email`: read `token`, post it once (also under React Strict Mode), show a busy state, then either "Your email is verified. You can now log in." with a link to the login page, or "This link has expired or was already used." with "Send a new link". A missing token shows the error. Verify with tests for 200, 400 and a missing token, and that only one request is sent
+- [x] 8.2 Build `/verify-email/resend` with an email field: on 202 show "If an unverified account uses this email, we sent a new link to it."; on 503 show "We could not send the verification email. Please try again later." Verify with tests for both answers and the required-field check
+- [x] 8.3 Check both pages at 360 px width in the browser's device mode. Verify that there is no horizontal scrolling and record the check in the pull request
 
 ## 9. End-to-end check with Mailpit (both, after 6, 7 and 8)
 

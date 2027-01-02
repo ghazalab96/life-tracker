@@ -1,0 +1,143 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DataSource, type EntityManager, QueryFailedError } from 'typeorm';
+import { z } from 'zod';
+import type { Env } from '../config/env';
+import { EMAIL_SERVICE, type EmailService } from '../email/email.service';
+import {
+  type Account,
+  EMAIL_UNIQUE_INDEX,
+  USERNAME_UNIQUE_INDEX,
+} from './account.entity';
+import { TokenType } from './account.enums';
+import { RegistrationRefusedError } from './registration-refused.error';
+import {
+  EMAIL_IN_USE,
+  passwordSchema,
+  type RegistrationErrors,
+  USERNAME_IN_USE,
+} from './registration.schema';
+import { Token } from './token.entity';
+import { User } from './user.entity';
+
+const TOKEN_BYTES = 32;
+const VERIFICATION_LIFETIME_MS = 24 * 60 * 60 * 1000;
+const UNIQUE_VIOLATION = '23505';
+
+@Injectable()
+export class AuthService {
+  private readonly appUrl: string;
+
+  constructor(
+    private readonly dataSource: DataSource,
+    @Inject(EMAIL_SERVICE) private readonly emailService: EmailService,
+    config: ConfigService<Env, true>,
+  ) {
+    this.appUrl = config.get('APP_URL', { infer: true }).replace(/\/+$/, '');
+  }
+
+  /**
+   * Creates an unverified User and sends the verification email. Expects the
+   * username and email as cleaned by `RegistrationValidator`. The account stays
+   * if the email cannot be sent; `emailSent` tells which case it was.
+   *
+   * @throws RegistrationRefusedError if the password breaks the rule or the
+   *   username or email was taken in the meantime.
+   */
+  async register(
+    username: string,
+    email: string,
+    password: string,
+  ): Promise<{ user: User; emailSent: boolean }> {
+    const checked = passwordSchema.safeParse(password);
+    if (!checked.success) {
+      throw new RegistrationRefusedError({
+        password: z.flattenError(checked.error).formErrors,
+      });
+    }
+
+    const user = new User();
+    user.username = username;
+    user.email = email;
+    await user.changePassword(password);
+
+    const token = await this.saveWithVerificationToken(user);
+    // After the commit, so no transaction stays open while SMTP runs.
+    const emailSent = await this.sendVerificationEmail(user, token);
+    return { user, emailSent };
+  }
+
+  /** Returns the token for the email link. */
+  private async saveWithVerificationToken(user: User): Promise<string> {
+    try {
+      return await this.dataSource.transaction(async (manager) => {
+        await manager.save(user);
+        return createVerificationToken(manager, user);
+      });
+    } catch (error) {
+      const errors = uniqueViolationErrors(error);
+      throw errors ? new RegistrationRefusedError(errors) : error;
+    }
+  }
+
+  private sendVerificationEmail(
+    account: Account,
+    token: string,
+  ): Promise<boolean> {
+    const body = `Hello ${account.username},
+
+please confirm your email address by opening this link:
+${this.appUrl}/verify-email?token=${token}
+
+The link is valid for 24 hours. If you did not sign up for life tracker,
+you can ignore this email.
+`;
+    return this.emailService.sendEmail(
+      account.email,
+      'Verify your email for life tracker',
+      body,
+    );
+  }
+}
+
+/** Stores only the hash; the returned token must appear only in the email. */
+async function createVerificationToken(
+  manager: EntityManager,
+  account: Account,
+): Promise<string> {
+  const token = randomBytes(TOKEN_BYTES).toString('base64url');
+  await manager.insert(Token, {
+    accountId: account.id,
+    value: hashToken(token),
+    type: TokenType.VERIFICATION,
+    expiresAt: new Date(Date.now() + VERIFICATION_LIFETIME_MS),
+  });
+  return token;
+}
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/** Field errors if a username or email was taken, otherwise undefined. */
+function uniqueViolationErrors(error: unknown): RegistrationErrors | undefined {
+  if (!(error instanceof QueryFailedError)) {
+    return undefined;
+  }
+  const { code, constraint } = error.driverError as {
+    code?: string;
+    constraint?: string;
+  };
+  if (code !== UNIQUE_VIOLATION) {
+    return undefined;
+  }
+  switch (constraint) {
+    case USERNAME_UNIQUE_INDEX:
+      return { username: [USERNAME_IN_USE] };
+    case EMAIL_UNIQUE_INDEX:
+      return { email: [EMAIL_IN_USE] };
+    default:
+      return undefined;
+  }
+}

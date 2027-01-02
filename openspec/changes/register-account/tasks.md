@@ -50,11 +50,11 @@ group or groups named.
 
 ## 5. Registration on the server (track A, after 2 and 3)
 
-- [ ] 5.1 Add the Zod schema with the username, email, password and confirmation rules and the exact messages of the `account-registration` spec (D6). Verify with unit tests for every rule, including trimming, lowercasing the email and the password with special characters
-- [ ] 5.2 Add `RegistrationValidator`, which runs the schema and checks uniqueness of username and email (any role) for fields whose format is fine. Verify with e2e tests: username taken regardless of case, email taken, email of an unverified account, email of an Administrator (inserted directly), and several errors returned together
-- [ ] 5.3 Implement `AuthService.register(username, email, password)`: check the password rule again, create the `User` and its 24-hour `VERIFICATION` token in one transaction, map a unique violation to the field error, then send the email of D8 through `EMAIL_SERVICE`. Verify with e2e tests that the account and token exist, that the stored token value is the SHA-256 of the token in the link, and that a forced unique violation gives the field error
-- [ ] 5.4 Add `POST /api/auth/register` as in D9. Verify with e2e tests: a valid request gives 201 with `emailSent: true` and one email to the right address with the right subject and link; a password of "abc" gives 400 with the password error; the response contains no password or hash
-- [ ] 5.5 Verify alternative flow 5b with e2e tests using `FakeEmailService`: one failure then success gives `emailSent: true` and one email; two failures give 201 with `emailSent: false` and the account kept
+- [x] 5.1 Add the Zod schema with the username, email, password and confirmation rules and the exact messages of the `account-registration` spec (D6). Verify with unit tests for every rule, including trimming, lowercasing the email and the password with special characters
+- [x] 5.2 Add `RegistrationValidator`, which runs the schema and checks uniqueness of username and email (any role) for fields whose format is fine. Verify with e2e tests: username taken regardless of case, email taken, email of an unverified account, email of an Administrator (inserted directly), and several errors returned together
+- [x] 5.3 Implement `AuthService.register(username, email, password)`: check the password rule again, create the `User` and its 24-hour `VERIFICATION` token in one transaction, map a unique violation to the field error, then send the email of D8 through `EMAIL_SERVICE`. Verify with e2e tests that the account and token exist, that the stored token value is the SHA-256 of the token in the link, and that a forced unique violation gives the field error
+- [x] 5.4 Add `POST /api/auth/register` as in D9. Verify with e2e tests: a valid request gives 201 with `emailSent: true` and one email to the right address with the right subject and link; a password of "abc" gives 400 with the password error; the response contains no password or hash
+- [x] 5.5 Verify alternative flow 5b with e2e tests using `FakeEmailService`: one failure then success gives `emailSent: true` and one email; two failures give 201 with `emailSent: false` and the account kept
 
 ## 6. Verification and new link on the server (track A, after 5)
 

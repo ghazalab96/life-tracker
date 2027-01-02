@@ -287,6 +287,7 @@ token before the Visitor clicks it.
 | What | SRS/HLD | This design | Why |
 |------|---------|-------------|-----|
 | Async methods | `checkPassword(): boolean`, `changePassword(): void`, `register(): User`, `verifyEmail(): boolean`, `sendEmail(): boolean` | Same names and parameters; return `Promise<...>` | Hashing, database and SMTP are asynchronous in Node; a synchronous hash would block the server |
+| Result of `register` | `register(): User` | `Promise<{ user: User, emailSent: boolean }>` | The answer of `POST /api/auth/register` needs `emailSent` (D9), and a `User` has no place for it; agreed |
 | New method | no HLD method for FR 1.6 | `AuthService.requestVerificationEmail(email): Promise<boolean>` | FR 1.6 needs an entry point |
 | New class | not in HLD | `RegistrationValidator` (account module) | Report every error at once (D6) |
 | Discriminator | HLD has subclasses, no role attribute | column `role` | Needed for single-table inheritance (D3) |

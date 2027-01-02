@@ -30,6 +30,8 @@ describe('routes', () => {
     ['/register/done', 'Sign up'],
     ['/verify-email?token=abc', 'Verify your email'],
     ['/verify-email/resend', 'Send a new link'],
+    ['/home', 'Home'],
+    ['/admin', 'Administrator area'],
     ['/no-such-page', 'Page not found'],
     ['/register/no-such-page', 'Page not found'],
   ])('%s shows "%s"', (path, heading) => {

@@ -28,6 +28,7 @@ import { User } from './user.entity';
 
 const TOKEN_BYTES = 32;
 const VERIFICATION_LIFETIME_MS = 24 * 60 * 60 * 1000;
+const RESET_LIFETIME_MS = 60 * 60 * 1000;
 const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
@@ -130,6 +131,26 @@ export class AuthService {
   }
 
   /**
+   * Sends a link for a new password to the account with this email and makes
+   * the older ones invalid. Does nothing if there is no such account or if it
+   * is banned. The caller must not show how long this takes, because that
+   * would reveal accounts.
+   */
+  async requestPasswordReset(email: string): Promise<void> {
+    const checked = emailSchema.safeParse(email);
+    if (!checked.success) {
+      // No account can have an invalid address.
+      return;
+    }
+
+    const created = await this.createResetToken(checked.data);
+    if (created) {
+      // After the commit, as in `register`. The adapter logs a failure.
+      await this.sendResetEmail(created.account, created.token);
+    }
+  }
+
+  /**
    * Checks the login data and starts a session in this browser, which also
    * ends the browser's old session.
    *
@@ -193,12 +214,36 @@ export class AuthService {
       if (!user) {
         return undefined;
       }
-      await manager.update(
-        Token,
-        { accountId: user.id, type: TokenType.VERIFICATION, used: false },
-        { used: true },
+      const token = await replaceToken(
+        manager,
+        user,
+        TokenType.VERIFICATION,
+        VERIFICATION_LIFETIME_MS,
       );
-      return { user, token: await createVerificationToken(manager, user) };
+      return { user, token };
+    });
+  }
+
+  private createResetToken(
+    email: string,
+  ): Promise<{ account: Account; token: string } | undefined> {
+    return this.dataSource.transaction(async (manager) => {
+      // Finds Users and Administrators. The lock is for the same reason as in
+      // replaceVerificationToken.
+      const account = await manager.findOne(Account, {
+        where: { email, banned: false },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!account) {
+        return undefined;
+      }
+      const token = await replaceToken(
+        manager,
+        account,
+        TokenType.RESET,
+        RESET_LIFETIME_MS,
+      );
+      return { account, token };
     });
   }
 
@@ -207,7 +252,12 @@ export class AuthService {
     try {
       return await this.dataSource.transaction(async (manager) => {
         await manager.save(user);
-        return createVerificationToken(manager, user);
+        return createToken(
+          manager,
+          user,
+          TokenType.VERIFICATION,
+          VERIFICATION_LIFETIME_MS,
+        );
       });
     } catch (error) {
       const errors = uniqueViolationErrors(error);
@@ -233,6 +283,22 @@ you can ignore this email.
       body,
     );
   }
+
+  private sendResetEmail(account: Account, token: string): Promise<boolean> {
+    const body = `Hello ${account.username},
+
+someone asked for a new password for your account. To set one, open this link:
+${this.appUrl}/reset-password?token=${token}
+
+The link works once and for 60 minutes. If you did not ask for it, you can
+ignore this email. Your password stays the same.
+`;
+    return this.emailService.sendEmail(
+      account.email,
+      'Set a new password for life tracker',
+      body,
+    );
+  }
 }
 
 /** Other transactions wait for this User until this one ends. */
@@ -246,17 +312,37 @@ function lockUnverifiedUser(
   });
 }
 
-/** Stores only the hash; the returned token must appear only in the email. */
-async function createVerificationToken(
+/**
+ * Makes the unused tokens of this type invalid and creates a new one. The
+ * caller locks the account first.
+ */
+async function replaceToken(
   manager: EntityManager,
   account: Account,
+  type: TokenType,
+  lifetimeMs: number,
+): Promise<string> {
+  await manager.update(
+    Token,
+    { accountId: account.id, type, used: false },
+    { used: true },
+  );
+  return createToken(manager, account, type, lifetimeMs);
+}
+
+/** Stores only the hash; the returned token must appear only in the email. */
+async function createToken(
+  manager: EntityManager,
+  account: Account,
+  type: TokenType,
+  lifetimeMs: number,
 ): Promise<string> {
   const token = randomBytes(TOKEN_BYTES).toString('base64url');
   await manager.insert(Token, {
     accountId: account.id,
     value: hashToken(token),
-    type: TokenType.VERIFICATION,
-    expiresAt: new Date(Date.now() + VERIFICATION_LIFETIME_MS),
+    type,
+    expiresAt: new Date(Date.now() + lifetimeMs),
   });
   return token;
 }

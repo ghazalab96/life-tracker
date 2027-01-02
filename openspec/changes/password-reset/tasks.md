@@ -32,11 +32,11 @@ own tasks in this file. Groups 3 and 4 add only new files and do not change
 
 ## 1. Ask for a link on the server (server track) [parallel with 3 and 4]
 
-- [ ] 1.1 Make the helper that creates a verification token usable for both token types, with the type and the lifetime as parameters (D2). Let `test/support/token-in-email.ts` also find the token of a reset link. Verify that all existing e2e tests pass
-- [ ] 1.2 Implement `AuthService.requestPasswordReset(email)` with the email text of D2. Verify with e2e tests: a User, an Administrator and a User with an unverified email get one email with the right subject and link; case and spaces do not matter; unknown, banned and invalid emails get none; the database has only the hash and a time 60 minutes from now
-- [ ] 1.3 Verify with e2e tests: a new request makes older `RESET` tokens invalid and leaves `VERIFICATION` tokens alone; two requests at once leave one valid token; one failure then success sends one email; two failures mean two tries and no error
-- [ ] 1.4 Add `POST /api/auth/password-reset-email` (D1), which answers without waiting and logs errors (D2). Verify with e2e tests: the same `202 {}` for known, unknown, banned and invalid emails and when the email fails; the answer comes while the email service is still waiting; an error in the method does not stop the server, and the log has no email address and no link; 400 for a missing, empty and non-string field
-- [ ] 1.5 Set the limit of 5 per minute (D6) and add it to the table in `README.md`. Verify with e2e tests in `rate-limits.e2e-spec.ts`: the 6th request gives 429 with `Retry-After` and sends no email, also for an unknown email; a login still works
+- [x] 1.1 Make the helper that creates a verification token usable for both token types, with the type and the lifetime as parameters (D2). Let `test/support/token-in-email.ts` also find the token of a reset link. Verify that all existing e2e tests pass
+- [x] 1.2 Implement `AuthService.requestPasswordReset(email)` with the email text of D2. Verify with e2e tests: a User, an Administrator and a User with an unverified email get one email with the right subject and link; case and spaces do not matter; unknown, banned and invalid emails get none; the database has only the hash and a time 60 minutes from now
+- [x] 1.3 Verify with e2e tests: a new request makes older `RESET` tokens invalid and leaves `VERIFICATION` tokens alone; two requests at once leave one valid token; one failure then success sends one email; two failures mean two tries and no error
+- [x] 1.4 Add `POST /api/auth/password-reset-email` (D1), which answers without waiting and logs errors (D2). Verify with e2e tests: the same `202 {}` for known, unknown, banned and invalid emails and when the email fails; the answer comes while the email service is still waiting; an error in the method does not stop the server, and the log has no email address and no link; 400 for a missing, empty and non-string field
+- [x] 1.5 Set the limit of 5 per minute (D6) and add it to the table in `README.md`. Verify with e2e tests in `rate-limits.e2e-spec.ts`: the 6th request gives 429 with `Retry-After` and sends no email, also for an unknown email; a login still works
 
 ## 2. Check the link and set the password (server track, after 1) [parallel with 3 and 4]
 

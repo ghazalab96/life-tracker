@@ -3,6 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { Account } from '../src/account/account.entity';
+import { AuthService } from '../src/account/auth.service';
 import { hashPassword } from '../src/account/password-hasher';
 import { Session } from '../src/account/session.entity';
 import { User } from '../src/account/user.entity';
@@ -17,6 +18,7 @@ const PASSWORD = 'secret123';
 const LOGIN = '/api/auth/login';
 const REGISTER = '/api/auth/register';
 const NEW_LINK = '/api/auth/verification-email';
+const RESET_LINK = '/api/auth/password-reset-email';
 
 const annaLogin = { nameOrEmail: 'anna_k', password: PASSWORD };
 
@@ -148,6 +150,27 @@ describe('Rate limits (e2e)', () => {
     expect(emails.attempts).toBe(5);
   });
 
+  it.each([
+    ['the email of an account', 'anna_k@example.com', 5],
+    ['an unknown email', 'nobody@example.com', 0],
+  ])(
+    'refuses the 6th request for a new password for %s',
+    async (_name, email, sent) => {
+      const method = jest.spyOn(app.get(AuthService), 'requestPasswordReset');
+      for (let i = 0; i < 5; i += 1) {
+        await post(RESET_LINK, { email }).expect(202);
+      }
+
+      expectTooMany(await post(RESET_LINK, { email }));
+
+      // The endpoint does not wait for the method, so the test does.
+      await Promise.all(method.mock.results.map(({ value }) => value));
+      expect(method).toHaveBeenCalledTimes(5);
+      expect(emails.attempts).toBe(sent);
+      await post(LOGIN, annaLogin).expect(200);
+    },
+  );
+
   it('counts each endpoint on its own', async () => {
     await sendInvalid(REGISTER, 5);
     expectTooMany(await post(REGISTER, registration('user1')));
@@ -155,6 +178,8 @@ describe('Rate limits (e2e)', () => {
     await post(LOGIN, annaLogin).expect(200);
     await sendInvalid(NEW_LINK, 5);
     expectTooMany(await post(NEW_LINK, { email: 'ben@example.com' }));
+    await sendInvalid(RESET_LINK, 5);
+    expectTooMany(await post(RESET_LINK, { email: 'ben@example.com' }));
     await post(LOGIN, annaLogin).expect(200);
   });
 
@@ -191,6 +216,8 @@ describe('Rate limits (e2e)', () => {
     ['login', LOGIN, 10, annaLogin, 200],
     ['registration', REGISTER, 5, registration('user1'), 201],
     ['new link', NEW_LINK, 5, { email: 'ben@example.com' }, 202],
+    // No email address, so nothing still runs when the test ends.
+    ['link for a new password', RESET_LINK, 5, { email: 'nobody' }, 202],
   ])(
     'accepts a %s again after the minute',
     async (_name, path, limit, body, status) => {

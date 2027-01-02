@@ -55,6 +55,7 @@ Each IP address can send only a few of these requests per minute:
 | Log in | 10 |
 | Register | 5 |
 | Ask for a new verification link | 5 |
+| Ask for a link to set a new password | 5 |
 
 After that the server answers 429 for one minute. The header `Retry-After` has
 the seconds to wait. The counters are in memory, so a restart clears them. IPv6

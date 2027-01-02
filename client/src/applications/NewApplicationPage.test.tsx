@@ -22,6 +22,15 @@ const noConnection: Answer = async () => {
 }
 const expired = answer(401, { error: 'session_expired' })
 
+/** Logged in when the page opens, and no longer on the login page. */
+const loggedInOnce = (): Answer => {
+  let asked = 0
+  return () =>
+    asked++ === 0
+      ? answer(200, { username: 'anna_k', role: 'USER' })()
+      : answer(401, { error: 'not_logged_in' })()
+}
+
 const SESSION = 'GET /api/auth/session'
 const GET_TRACKER = 'GET /api/trackers/7'
 const GET_LIST = 'GET /api/trackers/7/applications'
@@ -236,7 +245,7 @@ describe('a refused save', () => {
   })
 
   it('opens the login page after a time-out', async () => {
-    stubServer({ [POST]: expired })
+    stubServer({ [SESSION]: loggedInOnce(), [POST]: expired })
     await openFilledForm()
 
     await userEvent.click(button('Save'))
@@ -271,7 +280,7 @@ describe('opening the page', () => {
   })
 
   it('opens the login page after a time-out', async () => {
-    stubServer({ [GET_TRACKER]: expired })
+    stubServer({ [SESSION]: loggedInOnce(), [GET_TRACKER]: expired })
     openPage()
 
     expect(await findHeading('Log in')).toBeInTheDocument()

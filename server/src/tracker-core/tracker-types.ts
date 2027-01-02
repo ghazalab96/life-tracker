@@ -14,6 +14,11 @@ export class TrackerTypes {
     this.factories.set(type, create);
   }
 
+  /** Whether a module registered this kind. */
+  has(type: TrackerType): boolean {
+    return this.factories.has(type);
+  }
+
   /** Makes a new, empty tracker of this kind. Throws if nobody registered it. */
   create(type: TrackerType): Tracker {
     const create = this.factories.get(type);

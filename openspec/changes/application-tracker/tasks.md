@@ -66,10 +66,10 @@ in this file.
 
 ## 2. Tracker endpoints and access check (Ghazal, after 1) [parallel with 4, 5, 8 to 11]
 
-- [ ] 2.1 Add `tracker.schema.ts` (D1, D6). Verify with unit tests: missing, empty, only spaces, 60 and 61 characters; spaces around the name are removed; unknown and not registered types
-- [ ] 2.2 Add `TrackerController` with `GET` and `POST /api/trackers`. Verify with e2e tests: every status and body of D1; two trackers with the same name; an Administrator gets `no_permission`; without a login `not_logged_in`; a refused request creates nothing
-- [ ] 2.3 Add `@TrackerAccess`, `TrackerAccessGuard`, `@CurrentTracker()` and `GET /api/trackers/:trackerId` (D4). Verify with e2e tests: each role gets the tracker with its role; no member, Administrator, unknown id, `abc` and a very large number all get the same `not_found`; a removed member is refused with the next request
-- [ ] 2.4 Verify the rule for changes with a small test controller: `GET` works for a Viewer; `POST`, `PUT`, `PATCH` and `DELETE` give a Viewer `no_permission` and work for Editor and Owner; a tracker of another type gives `not_found`; `@CurrentTracker()` without the guard throws
+- [x] 2.1 Add `tracker.schema.ts` (D1, D6). Verify with unit tests: missing, empty, only spaces, 60 and 61 characters; spaces around the name are removed; unknown and not registered types
+- [x] 2.2 Add `TrackerController` with `GET` and `POST /api/trackers`. Verify with e2e tests: every status and body of D1; two trackers with the same name; an Administrator gets `no_permission`; without a login `not_logged_in`; a refused request creates nothing
+- [x] 2.3 Add `@TrackerAccess`, `TrackerAccessGuard`, `@CurrentTracker()` and `GET /api/trackers/:trackerId` (D4). Verify with e2e tests: each role gets the tracker with its role; no member, Administrator, unknown id, `abc` and a very large number all get the same `not_found`; a removed member is refused with the next request
+- [x] 2.4 Verify the rule for changes with a small test controller: `GET` works for a Viewer; `POST`, `PUT`, `PATCH` and `DELETE` give a Viewer `no_permission` and work for Editor and Owner; a tracker of another type gives `not_found`; `@CurrentTracker()` without the guard throws
 
 ## 3. Home page (Ghazal, after 4 **and after LS 7**) [parallel with 5 to 11]
 

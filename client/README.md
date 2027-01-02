@@ -14,3 +14,4 @@ React + TypeScript, built with Vite. Use the Node version from `../.nvmrc`.
 - `src/pages/`: one file per page
 - `src/components/`: form building blocks
 - `src/api/`: talking to the server
+- `src/session/`: who is logged in, and where each role starts

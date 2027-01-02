@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
+import AdminPage from './pages/AdminPage.tsx'
+import HomePage from './pages/HomePage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import RegisterDonePage from './pages/RegisterDonePage.tsx'
@@ -22,6 +24,8 @@ function App() {
             <Route path="/register/done" element={<RegisterDonePage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/verify-email/resend" element={<ResendVerificationPage />} />
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>

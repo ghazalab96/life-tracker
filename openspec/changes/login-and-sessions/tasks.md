@@ -47,8 +47,8 @@ own tasks in this file. Groups 3 and 4 can be built at the same time, and so can
 
 ## 3. Logout on the server (server track, after 2, so **after RA 6**) [parallel with 4]
 
-- [ ] 3.1 Implement `AuthService.logout()` and `POST /api/auth/logout` in `SessionController` (D5, D6). Verify with e2e tests for a User and an Administrator: 200, the row is gone, the cookie is cleared and the old cookie no longer works
-- [ ] 3.2 Verify with e2e tests: with two logins of one account, logging out ends only one; without a cookie the answer is `not_logged_in`; after 31 minutes it is `session_expired`
+- [x] 3.1 Implement `AuthService.logout()` and `POST /api/auth/logout` in `SessionController` (D5, D6). Verify with e2e tests for a User and an Administrator: 200, the row is gone, the cookie is cleared and the old cookie no longer works
+- [x] 3.2 Verify with e2e tests: with two logins of one account, logging out ends only one; without a cookie the answer is `not_logged_in`; after 31 minutes it is `session_expired`
 
 ## 4. Rate limits on the server (server track, after 2, so **after RA 6**) [parallel with 3]
 

@@ -29,15 +29,15 @@ group or groups named.
 
 ## 2. Account entities, password hashing and first migration (track A) [parallel with 3]
 
-- [ ] 2.1 Add `server/src/account/password-hasher.ts` with scrypt N = 2^17, r = 8, p = 1, a 16-byte salt, the `scrypt$...` format and `timingSafeEqual` (D5). Verify with unit tests: the right password checks, a wrong one fails, two hashes of the same password differ, and the stored string does not contain the password
-- [ ] 2.2 Add the entities `Account` (abstract, `@TableInheritance` with `role`), `User`, `Administrator` and `Token` with the HLD fields and the columns of D3 and D4; implement `checkPassword` and `changePassword` with the hasher, and `Token.isValid()`. Verify with unit tests for `checkPassword`, `changePassword` and `isValid` (unused and in the future; used; expired, using Jest fake timers)
-- [ ] 2.3 Generate the first migration for `account` and `token`; check by hand the unique index on `lower(username)`, the unique index on `email` and on `token.value`, the foreign key with `ON DELETE CASCADE` and the defaults; add `AccountModule` with `TypeOrmModule.forFeature`. Verify with `migration:run` followed by `migration:revert`, and with an e2e test that saving two users whose usernames differ only in case fails with a unique violation
+- [x] 2.1 Add `server/src/account/password-hasher.ts` with scrypt N = 2^17, r = 8, p = 1, a 16-byte salt, the `scrypt$...` format and `timingSafeEqual` (D5). Verify with unit tests: the right password checks, a wrong one fails, two hashes of the same password differ, and the stored string does not contain the password
+- [x] 2.2 Add the entities `Account` (abstract, `@TableInheritance` with `role`), `User`, `Administrator` and `Token` with the HLD fields and the columns of D3 and D4; implement `checkPassword` and `changePassword` with the hasher, and `Token.isValid()`. Verify with unit tests for `checkPassword`, `changePassword` and `isValid` (unused and in the future; used; expired, using Jest fake timers)
+- [x] 2.3 Generate the first migration for `account` and `token`; check by hand the unique index on `lower(username)`, the unique index on `email` and on `token.value`, the foreign key with `ON DELETE CASCADE` and the defaults; add `AccountModule` with `TypeOrmModule.forFeature`. Verify with `migration:run` followed by `migration:revert`, and with an e2e test that saving two users whose usernames differ only in case fails with a unique violation
 
 ## 3. Email module (track A) [parallel with 2]
 
-- [ ] 3.1 Add `server/src/email` with the `EmailService` interface, the `EMAIL_SERVICE` token and `EmailModule` (D7). Verify that the module compiles and is imported in `AppModule` with `npm run build`
-- [ ] 3.2 Implement `SmtpEmailAdapter` with `nodemailer`, 10-second timeouts and one retry after 1 second; it never throws and logs failures without the body. Verify with unit tests on a stubbed transport: success on the first try (one call, `true`); failure then success (two calls, `true`); two failures (two calls, `false`); a thrown error is turned into `false`
-- [ ] 3.3 Add `server/test/support/fake-email.service.ts` that records sent messages and can be set to fail N times. Verify with a unit test of the fake itself
+- [x] 3.1 Add `server/src/email` with the `EmailService` interface, the `EMAIL_SERVICE` token and `EmailModule` (D7). Verify that the module compiles and is imported in `AppModule` with `npm run build`
+- [x] 3.2 Implement `SmtpEmailAdapter` with `nodemailer`, 10-second timeouts and one retry after 1 second; it never throws and logs failures without the body. Verify with unit tests on a stubbed transport: success on the first try (one call, `true`); failure then success (two calls, `true`); two failures (two calls, `false`); a thrown error is turned into `false`
+- [x] 3.3 Add `server/test/support/fake-email.service.ts` that records sent messages and can be set to fail N times. Verify with a unit test of the fake itself
 
 ## 4. Client foundation (track B) [parallel with 1, 2 and 3]
 

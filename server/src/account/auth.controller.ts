@@ -9,11 +9,14 @@ import {
   Post,
   ServiceUnavailableException,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, minutes } from '@nestjs/throttler';
 import { z } from 'zod';
 import { AuthService } from './auth.service';
 import { LoginRefusedError } from './login-refused.error';
 import { loginSchema } from './login.schema';
+import { RateLimitGuard } from './rate-limit.guard';
 import { RegistrationRefusedError } from './registration-refused.error';
 import { REQUIRED } from './registration.schema';
 import { RegistrationValidator } from './registration.validator';
@@ -33,6 +36,8 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @UseGuards(RateLimitGuard)
+  @Throttle({ default: { limit: 5, ttl: minutes(1) } })
   async register(
     @Body() body: unknown,
   ): Promise<{ username: string; email: string; emailSent: boolean }> {
@@ -61,6 +66,8 @@ export class AuthController {
   /** Also sets the session cookie; `SignInService` does that. */
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(RateLimitGuard)
+  @Throttle({ default: { limit: 10, ttl: minutes(1) } })
   async login(@Body() body: unknown): Promise<SessionInfo> {
     const input = loginSchema.safeParse(body);
     if (!input.success) {
@@ -97,6 +104,8 @@ export class AuthController {
 
   @Post('verification-email')
   @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(RateLimitGuard)
+  @Throttle({ default: { limit: 5, ttl: minutes(1) } })
   async requestVerificationEmail(
     @Body() body: unknown,
   ): Promise<Record<string, never>> {

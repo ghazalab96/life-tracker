@@ -1,6 +1,7 @@
 import { AuthenticationModule } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ThrottlerModule, minutes } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccountModule } from './account/account.module';
 import { sessionOptions } from './account/session.options';
@@ -38,6 +39,9 @@ import { EmailModule } from './email/email.module';
         session: sessionOptions(config.get('APP_URL', { infer: true })),
       }),
     }),
+    // Counters in memory, for RateLimitGuard. There is no global guard: only
+    // handlers with the guard have a limit, and @Throttle sets its own.
+    ThrottlerModule.forRoot([{ limit: 10, ttl: minutes(1) }]),
     AccountModule,
     EmailModule,
   ],

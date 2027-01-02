@@ -43,6 +43,28 @@ The server never changes the database schema on its own. Run these in
 | `npm run migration:generate -- src/database/migrations/<Name>` | Write a migration from changed entities; check it by hand |
 | `npm run migration:create -- src/database/migrations/<Name>` | Write an empty migration |
 
+## Login and limits
+
+A login ends after 30 minutes without a request to the server. Each request
+starts the 30 minutes again. After 7 days a login always ends.
+
+Each IP address can send only a few of these requests per minute:
+
+| Request | Limit per minute |
+|---------|------------------|
+| Log in | 10 |
+| Register | 5 |
+| Ask for a new verification link | 5 |
+
+After that the server answers 429 for one minute. The header `Retry-After` has
+the seconds to wait. The counters are in memory, so a restart clears them. IPv6
+addresses of the same network (`/64`) share one counter.
+
+**For the deployment:** behind a reverse proxy all people seem to have the IP
+address of the proxy and share one limit. Set Express' `trust proxy` to the
+real number of proxies. Never set it to `true`, because then anybody can invent
+an address and avoid the limits.
+
 ## Server tests
 
 Run these in `server/`:

@@ -175,7 +175,9 @@ This contract is fixed. To change it, both tracks must agree first.
 one of D6. It is set on the three handlers with `@UseGuards` and `@Throttle`
 (10, 5 and 5 per 60 seconds), not globally, so other endpoints have no limit.
 The package counts per handler and IP address. After the limit is passed, it
-refuses everything from that address for 60 seconds.
+refuses everything from that address for 60 seconds. IPv6 addresses of one `/64`
+network share a counter (the default of the package), because one person often
+has a whole `/64` and could change the address to avoid the limits.
 
 E2e tests: `createTestApp()` replaces the counters with one that never refuses,
 so the existing registration tests keep working. `createTestApp({ rateLimits:
@@ -241,6 +243,7 @@ Texts:
 | New class and table | no `Session` in the HLD | `Session`, table `session` | Decided: sessions are stored in PostgreSQL |
 | New helper classes | not in the HLD | `SessionStore`, `SessionAuth`, `SessionController`, `SessionErrorFilter`, `RateLimitGuard` | Needed by NestJS and the two packages |
 | Rate limits | no requirement | 10, 5 and 5 requests per minute | Decided by the team |
+| IPv6 addresses | `specs/request-limits`: per IP address | All addresses of one `/64` network count as one | One person often has a whole `/64` |
 | Longest login | NFR-06 has only the 30 minutes | A login also ends after 7 days, even with activity | The package needs a limit. It needs 7 days without a 30-minute break, so nobody should notice |
 | `endSessions` | method of `AuthService` | Not built yet | Belongs to banning (FR 9.9) |
 

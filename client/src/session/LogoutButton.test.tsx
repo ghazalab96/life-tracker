@@ -36,6 +36,8 @@ function stubServer(person: unknown, logout: Answer) {
           return loggedIn
             ? Response.json(person)
             : Response.json({ error: 'not_logged_in' }, { status: 401 })
+        case 'GET /api/trackers':
+          return Response.json({ trackers: [] })
         case 'POST /api/auth/logout':
           return logoutStub(url, init)
         default:

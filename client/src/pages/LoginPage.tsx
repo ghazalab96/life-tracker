@@ -159,6 +159,9 @@ function LoginPage() {
         </button>
       </form>
       <p>
+        <Link to="/forgot-password">Forgot password</Link>
+      </p>
+      <p>
         No account yet? <Link to="/register">Sign up</Link>
       </p>
       <p>

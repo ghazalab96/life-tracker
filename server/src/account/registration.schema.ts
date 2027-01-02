@@ -6,7 +6,7 @@ const USERNAME_FORMAT =
 const EMAIL_FORMAT = 'Enter a valid email address.';
 const PASSWORD_RULE =
   'Password must have at least 8 characters, a letter and a digit.';
-const PASSWORDS_DIFFER = 'Passwords do not match.';
+const PASSWORDS_DIFFER_TEXT = 'Passwords do not match.';
 export const USERNAME_IN_USE = 'This username is already in use.';
 export const EMAIL_IN_USE = 'This email is already in use.';
 
@@ -38,30 +38,46 @@ export const passwordSchema = z
     { error: PASSWORD_RULE },
   );
 
+/** Both password fields, for every form that sets a password. */
+export const passwordFields = {
+  password: passwordSchema,
+  passwordConfirmation: z
+    .string({ error: REQUIRED })
+    .min(1, { error: REQUIRED }),
+};
+
+/** The comparison of `passwordFields`; use it with `PASSWORDS_DIFFER`. */
+export function passwordsMatch({
+  password,
+  passwordConfirmation,
+}: {
+  password: unknown;
+  passwordConfirmation: unknown;
+}): boolean {
+  return (
+    // A missing field already has its own message.
+    !isFilledIn(password) ||
+    !isFilledIn(passwordConfirmation) ||
+    password === passwordConfirmation
+  );
+}
+
+export const PASSWORDS_DIFFER = {
+  error: PASSWORDS_DIFFER_TEXT,
+  path: ['passwordConfirmation'],
+  // Zod skips this check when a field is invalid, but the spec wants every
+  // broken rule at once. So the values can be of any type here.
+  when: () => true,
+};
+
 /** The format rules of a registration, without the uniqueness checks. */
 export const registrationSchema = z
   .object({
     username: usernameSchema,
     email: emailSchema,
-    password: passwordSchema,
-    passwordConfirmation: z
-      .string({ error: REQUIRED })
-      .min(1, { error: REQUIRED }),
+    ...passwordFields,
   })
-  .refine(
-    ({ password, passwordConfirmation }) =>
-      // A missing field already has its own message.
-      !isFilledIn(password) ||
-      !isFilledIn(passwordConfirmation) ||
-      password === passwordConfirmation,
-    {
-      error: PASSWORDS_DIFFER,
-      path: ['passwordConfirmation'],
-      // Zod skips this check when a field is invalid, but the spec wants every
-      // broken rule at once. So the values can be of any type here.
-      when: () => true,
-    },
-  );
+  .refine(passwordsMatch, PASSWORDS_DIFFER);
 
 export type Registration = z.infer<typeof registrationSchema>;
 

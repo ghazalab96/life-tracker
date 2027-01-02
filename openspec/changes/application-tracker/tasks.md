@@ -12,7 +12,8 @@ The work is split by feature:
 | Feature | Who | Groups | Order |
 |---------|-----|--------|-------|
 | Trackers: Tracker Core and home page | Ghazal | 1, 2, 3 | 1 → 2 → 3 |
-| Job applications, server | Ali | 5, 6, 7 | 5 → 6 → 7 |
+| Job applications, server: classes, tables and schema | Ali | 5 | 5 |
+| Job applications, server: endpoints | Ghazal | 6, 7 | 6 → 7 |
 | Job applications, client | Ali | 4, 8, 9, 10, 11 | 4 → 8 → 9 → 10 → 11 |
 | Check by hand | both | 12 | after all others |
 
@@ -43,18 +44,17 @@ The work is split by feature:
 
 **How both can work at the same time:** Ghazal starts with group 1 and Ali with group
 4. Then Ali builds group 5 (after 1) or group 8 (after LS 7) while Ghazal builds group
-2, and so on. Ali's server groups and client groups edit different files, so their
-order can be mixed freely.
+2, and so on. The server groups and the client groups edit different files, so their
+order can be mixed freely. Ghazal builds groups 6 and 7 while Ali builds 10 and 11.
 
 **Who touches which files?**
 
 | Who | Files |
 |-----|-------|
-| Ghazal | `server/src/tracker-core/`, `server/src/app.module.ts`, `client/src/pages/HomePage.tsx`, `client/src/trackers/NewTracker.tsx` and `trackers.css`, and their tests |
-| Ali | `server/src/application-tracker/` (after group 1), `client/src/applications/`, `client/src/api/`, `client/src/trackers/tracker.ts`, `client/src/components/SelectField.tsx`, `client/src/App.tsx`, and their tests |
+| Ghazal | `server/src/tracker-core/`, `server/src/application-tracker/` (groups 1, 6 and 7), `server/src/app.module.ts`, `client/src/pages/HomePage.tsx`, `client/src/trackers/NewTracker.tsx` and `trackers.css`, and their tests |
+| Ali | `server/src/application-tracker/` (group 5), `client/src/applications/`, `client/src/api/`, `client/src/trackers/tracker.ts`, `client/src/components/SelectField.tsx`, `client/src/App.tsx`, and their tests |
 
-Nobody changes `index.css` or `server/src/account/`. Group 1 is the only group of
-Ghazal that adds files to `application-tracker/`. Each group ticks only its own tasks
+Nobody changes `index.css` or `server/src/account/`. Each group ticks only its own tasks
 in this file.
 
 ## 1. Tracker Core base (Ghazal) [parallel with 4]
@@ -88,19 +88,19 @@ in this file.
 - [x] 5.2 Generate the migration for `job_application` and `status_change`, check it by hand and delete the three `DROP NOT NULL` lines for `account`. Verify with `migration:run`, `migration:revert` and `migration:run`, and with e2e tests: dates come back as the same text; unknown job types and statuses are refused; deleting a tracker deletes its applications, and deleting an application deletes its history
 - [x] 5.3 Add `job-application.schema.ts` with all rules and texts of D1 and D6. Verify with unit tests: each message; several errors together; each limit and one more; empty optional fields become `null`; 30 February, 29 February, the years 1899 and 2101, `24:00`; `javascript:` and a link without `http`; interviews are sorted; the date rule for every status when adding and when editing
 
-## 6. List, add and details endpoints (Ali, after 2 and 5) [parallel with 3, 8 to 11]
+## 6. List, add and details endpoints (Ghazal, after 2 and 5) [parallel with 3, 8 to 11]
 
-- [ ] 6.1 Add `JobApplicationService.addApplication` and `JobApplicationController` with `POST /applications` (D1). Verify with e2e tests: all data, only the required data, and Wishlist without a date; the default status; the first history entry; a refused request saves nothing
-- [ ] 6.2 Add the list and the details endpoint. Verify with e2e tests: the order and fields of D1; only applications of this tracker; an application of another tracker, an unknown id and `abc` give `not_found`; the history is newest first
-- [ ] 6.3 Add `test/tracker-access.e2e-spec.ts` with the table of requests of D8 for these three endpoints. Verify that no member, Administrator and no login get no data, and that a Viewer can read and not add
-- [ ] 6.4 Verify with an e2e test that a list with 500 applications with 5 history entries each is answered within 2 seconds and needs the same number of queries as a list with 1 application
+- [x] 6.1 Add `JobApplicationService.addApplication` and `JobApplicationController` with `POST /applications` (D1). Verify with e2e tests: all data, only the required data, and Wishlist without a date; the default status; the first history entry; a refused request saves nothing
+- [x] 6.2 Add the list and the details endpoint. Verify with e2e tests: the order and fields of D1; only applications of this tracker; an application of another tracker, an unknown id and `abc` give `not_found`; the history is newest first
+- [x] 6.3 Add `test/tracker-access.e2e-spec.ts` with the table of requests of D8 for these three endpoints. Verify that no member, Administrator and no login get no data, and that a Viewer can read and not add
+- [x] 6.4 Verify with an e2e test that a list with 500 applications with 5 history entries each is answered within 2 seconds and needs the same number of queries as a list with 1 application
 
-## 7. Edit, status and delete endpoints (Ali, after 6) [parallel with 3, 8 to 11]
+## 7. Edit, status and delete endpoints (Ghazal, after 6) [parallel with 3, 8 to 11]
 
-- [ ] 7.1 Add `PUT /applications/:applicationId`. Verify with e2e tests: all data is replaced; the status and the history stay, also when the body has a `status`; the date rule of D6 for each status; a refused request changes nothing
-- [ ] 7.2 Add `PUT /applications/:applicationId/status`. Verify with e2e tests: a change from every status to every other one; the date is required, saved or ignored as in D1; a refused request changes neither status, date nor history; the same status adds no entry; two changes at once give two entries, and the last one is the current status
-- [ ] 7.3 Add `deleteApplication` and `DELETE /applications/:applicationId`. Verify with e2e tests: the application and its history are gone and others stay; deleting, editing and changing the status of a deleted application give `not_found`
-- [ ] 7.4 Add these three endpoints to the table in `test/tracker-access.e2e-spec.ts`. Verify that only Owner and Editor can use them, and that after every refused request the application is unchanged
+- [x] 7.1 Add `PUT /applications/:applicationId`. Verify with e2e tests: all data is replaced; the status and the history stay, also when the body has a `status`; the date rule of D6 for each status; a refused request changes nothing
+- [x] 7.2 Add `PUT /applications/:applicationId/status`. Verify with e2e tests: a change from every status to every other one; the date is required, saved or ignored as in D1; a refused request changes neither status, date nor history; the same status adds no entry; two changes at once give two entries, and the last one is the current status
+- [x] 7.3 Add `deleteApplication` and `DELETE /applications/:applicationId`. Verify with e2e tests: the application and its history are gone and others stay; deleting, editing and changing the status of a deleted application give `not_found`
+- [x] 7.4 Add these three endpoints to the table in `test/tracker-access.e2e-spec.ts`. Verify that only Owner and Editor can use them, and that after every refused request the application is unchanged
 
 ## 8. List page (Ali, after 4 **and after LS 7**) [parallel with 1, 2, 3, 5, 6, 7]
 
